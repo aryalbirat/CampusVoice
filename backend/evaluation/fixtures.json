@@ -1,0 +1,272 @@
+{
+  "priority": [
+    [
+      "Book returned to wrong shelf",
+      18,
+      18,
+      "low"
+    ],
+    [
+      "Quiet study issue",
+      34,
+      34,
+      "low"
+    ],
+    [
+      "Desk issue",
+      35,
+      35,
+      "medium"
+    ],
+    [
+      "Printer issue",
+      59,
+      59,
+      "medium"
+    ],
+    [
+      "Printer issue",
+      60,
+      60,
+      "high"
+    ],
+    [
+      "Desk issue",
+      79,
+      79,
+      "high"
+    ],
+    [
+      "Desk issue",
+      80,
+      80,
+      "critical"
+    ],
+    [
+      "SWSC FIRE near the lab",
+      18,
+      80,
+      "critical"
+    ],
+    [
+      "  Gas    leak in science lab",
+      56,
+      84,
+      "critical"
+    ],
+    [
+      "Live wire, urgent injury and littering",
+      70,
+      98,
+      "critical"
+    ],
+    [
+      "Danger near the gate",
+      25,
+      60,
+      "high"
+    ],
+    [
+      "Urgent power outage",
+      56,
+      72,
+      "high"
+    ],
+    [
+      "Noise in the reading room",
+      18,
+      24,
+      "low"
+    ],
+    [
+      "Garbage by the stairwell",
+      32,
+      38,
+      "medium"
+    ],
+    [
+      "Firewall blocks a website",
+      36,
+      36,
+      "medium"
+    ],
+    [
+      "Flooding and structural crack",
+      95,
+      100,
+      "critical"
+    ],
+    [
+      "Faint noise near the walkway",
+      0,
+      6,
+      "low"
+    ],
+    [
+      "A standard report",
+      100,
+      100,
+      "critical"
+    ]
+  ],
+  "duplicates": [
+    [
+      "d1",
+      true,
+      "Ceiling fan stalls in Room B204 during afternoon lectures",
+      "Ceiling fan stalls in Room B204 during the afternoon lecture"
+    ],
+    [
+      "d2",
+      true,
+      "The projector in Lab 2 flickers during class",
+      "THE PROJECTOR IN LAB 2 FLICKERS DURING CLASS!"
+    ],
+    [
+      "d3",
+      true,
+      "No wireless access in the SWSC library reading room since Monday",
+      "Wireless access unavailable in the SWSC library reading room since Monday"
+    ],
+    [
+      "d4",
+      true,
+      "A water tap leaks beside the west stairwell on floor 2",
+      "The water tap is leaking beside the west stairwell on the second floor"
+    ],
+    [
+      "d5",
+      true,
+      "Campus portal login page shows a blank screen since this morning",
+      "A blank screen appears on the campus portal login page this morning"
+    ],
+    [
+      "d6",
+      true,
+      "Seat missing from library study table three",
+      "At workstation three in the reading hall there is nowhere to sit"
+    ],
+    [
+      "d7",
+      true,
+      "Exposed electrical cable in the entrance stairway",
+      "Bare wire hangs by the lobby steps"
+    ],
+    [
+      "d8",
+      true,
+      "Broken fan in Lab A12. Ceiling fan stalls whenever the room is used.",
+      "Ceiling fan stalls whenever the room is used. Lab A12 fan broken."
+    ],
+    [
+      "n1",
+      false,
+      "Ceiling fan stalls in Room B204 during afternoon lectures",
+      "Ceiling fan stalls in Room B401 during afternoon lectures"
+    ],
+    [
+      "n2",
+      false,
+      "The projector in Lab 2 flickers during class",
+      "The projector in Lab 2 has a missing remote"
+    ],
+    [
+      "n3",
+      false,
+      "No wireless access in the SWSC library reading room since Monday",
+      "Library shelves lack assigned textbooks for biology"
+    ],
+    [
+      "n4",
+      false,
+      "A water tap leaks beside the west stairwell on floor 2",
+      "A door lock jams beside the east stairwell on floor 3"
+    ],
+    [
+      "n5",
+      false,
+      "Campus portal login page shows a blank screen since this morning",
+      "Unable to print class schedules from the student portal"
+    ],
+    [
+      "n6",
+      false,
+      "Seat missing from library study table three",
+      "Several windows rattle in high winds at the main entrance"
+    ],
+    [
+      "n7",
+      false,
+      "Exposed electrical cable in the entrance stairway",
+      "Evening class attendance entry is incorrect"
+    ],
+    [
+      "n8",
+      false,
+      "Broken fan in Lab A12. Ceiling fan stalls whenever the room is used.",
+      "Loose latch in Lab A12. Door cannot lock when the room is vacant."
+    ]
+  ],
+  "wilson": [
+    [
+      "zero",
+      0,
+      0,
+      0
+    ],
+    [
+      "all_negative",
+      0,
+      10,
+      0
+    ],
+    [
+      "one_positive",
+      1,
+      0,
+      0.20654
+    ],
+    [
+      "two_positive",
+      2,
+      0,
+      0.34237
+    ],
+    [
+      "balanced",
+      10,
+      10,
+      0.2993
+    ],
+    [
+      "mixed",
+      2,
+      1,
+      0.20765
+    ],
+    [
+      "many_positive",
+      10,
+      2,
+      0.55196
+    ],
+    [
+      "high_support",
+      90,
+      10,
+      0.82563
+    ],
+    [
+      "scaled_balance",
+      50,
+      50,
+      0.40383
+    ],
+    [
+      "same_distribution",
+      2,
+      0,
+      0.34237
+    ]
+  ]
+}
