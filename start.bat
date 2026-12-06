@@ -14,5 +14,5 @@ if not errorlevel 1 (
     python "%~dp0start.py" %*
     exit /b
 )
-echo Install Python 3.12 and see documentation\SETUP_AND_EXECUTION.md. >&2
+echo Install Python 3.12 and see docs\10_SETUP_DEPLOYMENT_AND_LIMITATIONS.md. >&2
 exit /b 1

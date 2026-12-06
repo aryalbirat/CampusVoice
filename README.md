@@ -10,7 +10,7 @@
 [![Vite 8](https://img.shields.io/badge/Vite-8.2-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS 3.4](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![SQLite + SQLAlchemy 2](https://img.shields.io/badge/SQLite-SQLAlchemy_2.0-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlalchemy.org/)
-[![Status: Academic Prototype](https://img.shields.io/badge/Status-Academic_Prototype-F68A43?style=flat-square)](FINAL_PROJECT_COMPLETION_REPORT.md)
+[![Status: Academic Prototype](https://img.shields.io/badge/Status-Academic_Prototype-F68A43?style=flat-square)](docs/01_PROJECT_OVERVIEW_AND_PROVENANCE.md)
 
 [Features](#key-features) • [Screenshots](#interface-preview) • [Quick Start](#quick-start) • [Architecture](#system-architecture) • [Algorithms](#intelligent-algorithms--evaluation) • [API Reference](#api-overview) • [Testing](#testing--verification) • [Documentation](#documentation-index)
 
@@ -21,10 +21,10 @@
 **CampusVoice – SWSC** is a full-stack student grievance portal built for Southwestern State College (SWSC). Students file campus concerns with automatic department routing, optional anonymity or restricted confidentiality, and image evidence; follow department responses via in-app notifications; and participate in community voting and discussion on open public reports. Department staff manage prioritized queues through a strict resolution lifecycle, while administrators oversee college-wide analytics, department/staff directories, student account access, and comment moderation.
 
 > [!NOTE]
-> CampusVoice is a local academic prototype designed for synthetic demonstration data. Review [Security & Privacy](documentation/SECURITY_AND_PRIVACY.md) and [Remaining Work](documentation/REMAINING_WORK.md) before any institutional deployment.
+> CampusVoice is a local academic prototype designed for synthetic demonstration data. Review [Security, Privacy & Governance](docs/08_SECURITY_PRIVACY_AND_GOVERNANCE.md) and [Setup, Limitations & Roadmap](docs/10_SETUP_DEPLOYMENT_AND_LIMITATIONS.md) before any institutional deployment.
 
 <p align="center">
-  <img src="documentation/ui-redesign/after/landing.png" alt="CampusVoice – SWSC Institutional Landing Page" width="920" />
+  <img src="docs/assets/landing.png" alt="CampusVoice – SWSC Institutional Landing Page" width="920" />
 </p>
 
 ---
@@ -56,20 +56,20 @@
 
 ## Interface Preview
 
-Screenshots captured from the running application using local demo accounts and synthetic records (see the full [UI Redesign Report](documentation/UI_REDESIGN_REPORT.md) for mobile views, before/after comparisons, and accessibility checks).
+Screenshots captured from the running application using local demo accounts and synthetic records (see [UI Design & Accessibility](docs/07_UI_DESIGN_AND_ACCESSIBILITY.md) for mobile views, accessibility checks, and the complete 32-figure visual manifest).
 
 | Student Workspace | Community Feed & Wilson Voting |
 | :---: | :---: |
-| ![Student Overview](documentation/ui-redesign/after/student.png) | ![Community Feed](documentation/ui-redesign/after/community.png) |
+| ![Student Overview](docs/assets/student.png) | ![Community Feed](docs/assets/community.png) |
 | **Structured Grievance Submission** | **Case Detail, Timeline & Staff Actions** |
-| ![Grievance Submission](documentation/ui-redesign/after/submission.png) | ![Staff Case Detail](documentation/ui-redesign/after/staff-case.png) |
+| ![Grievance Submission](docs/assets/submission.png) | ![Staff Case Detail](docs/assets/staff-case.png) |
 
 <details>
 <summary><strong>View Administrator Analytics, Department Management & Moderation Screenshots</strong></summary>
 
 | Administrator Analytics Dashboard | Department & Staff Directory | Comment Moderation |
 | :---: | :---: | :---: |
-| ![Administrator Dashboard](documentation/ui-redesign/after/administrator.png) | ![Administration Directory](documentation/ui-redesign/after/administration.png) | ![Comment Moderation](documentation/ui-redesign/after/comment-moderation.png) |
+| ![Administrator Dashboard](docs/assets/administrator.png) | ![Administration Directory](docs/assets/administration.png) | ![Comment Moderation](docs/assets/comment-moderation.png) |
 
 </details>
 
@@ -244,7 +244,7 @@ All three decision-support algorithms live in [`backend/app/scoring.py`](backend
 | **Duplicate Complaint Detection** | Compares normalized text (`title + description`) against up to **50** most recent open public same-category cases using `difflib.SequenceMatcher(..., autojunk=False)`. Flags the highest ratio `≥ 0.68`. | Advisory link + similarity percentage stored on intake and eligible edits; **never auto-merges**. Restricted cases are completely excluded. | **16 labeled pairs** at threshold `0.68`:<br>**Precision `0.714`** · **Recall `0.625`** · **F1 `0.667`** (`TP=5, FP=2, TN=6, FN=3`). |
 | **Wilson Score Community Ranking** | Lower endpoint of the 95% two-sided Wilson confidence interval (`z = 1.96`) on account-based upvotes (`u`) and downvotes (`d`), clipped at `0.0`:<br>`(p + z²/2n - z√(p(1-p)/n + z²/4n²)) / (1 + z²/n)` | Registered as a deterministic SQLite function (`wilson_score(up, down)`) so ranking and tie-breaking (`created_at DESC, id DESC`) execute in SQL prior to pagination. | **10 / 10** distributions within `0.00001` of reference values, plus live SQL tie-breaking and cross-page checks. |
 
-See [Algorithms & Evaluation](documentation/ALGORITHMS.md) for threshold sensitivity comparisons (`0.55` vs `0.68` vs `0.78`), Mermaid flowcharts, and known limitations.
+See [Algorithms & Evaluation](docs/06_ALGORITHMS_AND_EVALUATION.md) for threshold sensitivity comparisons (`0.55` vs `0.68` vs `0.78`), Mermaid flowcharts, and known limitations.
 
 ---
 
@@ -255,8 +255,8 @@ See [Algorithms & Evaluation](documentation/ALGORITHMS.md) for threshold sensiti
 | **Backend** | Python `3.12`, FastAPI `0.115.0`, Uvicorn `0.30.6`, SQLAlchemy `2.0.35`, Pydantic `2.9.2`, `email-validator 2.2.0`, `python-multipart 0.0.9` |
 | **Auth & Security** | `passlib[bcrypt] 1.7.4` + `bcrypt 4.0.1` (cost 12), `python-jose[cryptography] 3.3.0` (HS256 JWT, 120 min expiry) |
 | **Database** | SQLite with `PRAGMA foreign_keys=ON`, `BEGIN IMMEDIATE` write locking, custom `wilson_score` SQL function, additive migrations (`PRAGMA user_version = 2`) |
-| **Frontend** | React `19.2`, React Router `7.18`, Tailwind CSS `3.4`, Axios `1.20`, Recharts `3.10`, Framer Motion `13.1`, Lucide React `1.39`, `date-fns 4.4` |
-| **Build & Quality** | Vite `8.2`, Oxlint `1.79`, Python `unittest` (live HTTP + SQLite migration tests), Playwright Chromium/Edge smoke & responsive suites |
+| **Frontend** | React `19.2.8`, React Router `7.18.3`, Tailwind CSS `3.4.19`, Axios `1.20.0`, Recharts `3.10.1`, Lucide React `1.39.0` *(Note: `framer-motion`, `date-fns`, and `clsx` exist in `package.json` as inherited unused dependencies)* |
+| **Build & Quality** | Vite `8.2.2`, Oxlint `1.81.0`, Python `unittest` (live HTTP + SQLite migration tests), Playwright Chromium/Edge smoke & responsive suites |
 | **Deployment** | Cross-platform Python supervisor (`start.py` / `start.bat` / `start.sh`), Docker Compose + Nginx Alpine reverse proxy |
 
 ---
@@ -264,12 +264,11 @@ See [Algorithms & Evaluation](documentation/ALGORITHMS.md) for threshold sensiti
 ## Repository Structure
 
 ```text
-CivicTrack/
+CampusVoice/
 ├── start.py                            # Supervised local launcher (dependency checks, seeding, API + Vite)
 ├── start.bat / start.sh                # Windows and Bash wrappers for start.py
 ├── docker-compose.yml                  # Optional containerized deployment (FastAPI + Nginx SPA)
 ├── NOTICE.md                           # Third-party attribution & license notice (CivicTrack adaptation)
-├── FINAL_PROJECT_COMPLETION_REPORT.md  # Project completion summary and verification overview
 ├── backend/
 │   ├── Dockerfile & requirements.txt   # Pinned Python 3.12 backend environment
 │   ├── evaluate_algorithms.py          # Reproducible algorithm benchmark CLI
@@ -305,15 +304,16 @@ CivicTrack/
 │       ├── browser-smoke.mjs           # End-to-end Chrome scenarios A–F + mobile layout check
 │       ├── ui-redesign.mjs             # 112 page/viewport responsive, chart & contrast checks
 │       └── governance-smoke.mjs        # Study profile, public discussion, moderation & suspension E2E
-├── documentation/                      # Current, authoritative project documentation & UI screenshots
-└── docs/                               # Preserved prior-phase documentation (read-only archive)
+└── docs/                               # Consolidated, code-verified project documentation & UI screenshots
+    ├── 01..11_*.md                     # 11 self-contained guides (overview, specs, API, DB, tests, viva)
+    └── assets/                         # 32 final desktop, mobile, state & governance screenshots
 ```
 
 ---
 
 ## API Overview
 
-The REST API serves JSON at `/api/*` using either an `HttpOnly` session cookie (with `X-CampusVoice-Request: 1` on mutating requests) or `Authorization: Bearer <token>`. See [API Documentation](documentation/API_DOCUMENTATION.md) for full request/response contracts and status codes.
+The REST API serves JSON at `/api/*` using either an `HttpOnly` session cookie (with `X-CampusVoice-Request: 1` on mutating requests) or `Authorization: Bearer <token>`. See [REST API Reference](docs/05_REST_API_REFERENCE.md) for full request/response contracts and status codes.
 
 | Domain | Endpoints | Access |
 | :--- | :--- | :--- |
@@ -328,7 +328,7 @@ The REST API serves JSON at `/api/*` using either an `HttpOnly` session cookie (
 
 ### Database Schema Summary
 
-SQLite stores ten normalized tables (`users`, `departments`, `categories`, `complaints`, `complaint_updates`, `study_profiles`, `community_comments`, `votes`, `notifications`, and archived `upvotes`) with `PRAGMA foreign_keys=ON`. Composite primary key `(complaint_id, voter_id)` and `CHECK (value IN (-1, 1))` enforce one vote per student per grievance at the database layer. Additive migrations (`PRAGMA user_version` `0 → 1 → 2`) upgrade legacy CivicTrack SQLite databases in place without losing historical rows. See [Database Documentation](documentation/DATABASE_DOCUMENTATION.md) for the full ER diagram.
+SQLite stores ten normalized tables (`users`, `departments`, `categories`, `complaints`, `complaint_updates`, `study_profiles`, `community_comments`, `votes`, `notifications`, and archived `upvotes`) with `PRAGMA foreign_keys=ON`. Composite primary key `(complaint_id, voter_id)` and `CHECK (value IN (-1, 1))` enforce one vote per student per grievance at the database layer. Additive migrations (`PRAGMA user_version` `0 → 1 → 2`) upgrade legacy CivicTrack SQLite databases in place without losing historical rows. See [Database Schema & Migrations](docs/04_DATABASE_SCHEMA_AND_MIGRATIONS.md) for the full ER diagram.
 
 ---
 
@@ -341,7 +341,7 @@ SQLite stores ten normalized tables (`users`, `departments`, `categories`, `comp
 - **Response & Input Hygiene**: API responses send `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`; validation errors omit echoed sensitive input; SQLAlchemy hides bind parameters in error output; and Uvicorn runs with `--no-access-log`.
 
 > [!WARNING]
-> **Known Prototype Limits**: Self-registration has no institutional SSO/enrollment verification, rate limiting, or MFA; local SQLite/uploads lack application-level encryption and malware scanning; and pinned Starlette, `python-multipart`, and `python-jose` versions have published advisories that should be audited and upgraded in a network-enabled environment before any production deployment. See [Security & Privacy](documentation/SECURITY_AND_PRIVACY.md).
+> **Known Prototype Limits**: Self-registration has no institutional SSO/enrollment verification, rate limiting, or MFA; local SQLite/uploads lack application-level encryption and malware scanning; and pinned Starlette, `python-multipart`, and `python-jose` versions have published advisories that should be audited and upgraded in a network-enabled environment before any production deployment. See [Security, Privacy & Governance](docs/08_SECURITY_PRIVACY_AND_GOVERNANCE.md) and [Setup, Deployment & Limitations](docs/10_SETUP_DEPLOYMENT_AND_LIMITATIONS.md).
 
 ---
 
@@ -381,20 +381,27 @@ node tests/ui-redesign.mjs        # 112 page/viewport responsive, chart & contra
 node tests/governance-smoke.mjs   # Study profile, discussion, moderation & session revocation
 ```
 
-Full verification results and scenario logs are recorded in [Testing & Verification](documentation/TESTING_AND_VERIFICATION.md).
+Full verification results and scenario logs are recorded in [Testing & Verification](docs/09_TESTING_AND_VERIFICATION.md).
 
 ---
 
 ## Documentation Index
 
-Current, authoritative guides live in `documentation/` (prior-phase reports in `docs/` are preserved for historical reference).
+All authoritative, code-verified guides and visual assets are consolidated cleanly inside [`docs/`](docs/):
 
-| Category | Documents |
-| :--- | :--- |
-| **Overview & Status** | [Project Overview](documentation/PROJECT_OVERVIEW.md) · [Final Completion Report](FINAL_PROJECT_COMPLETION_REPORT.md) · [Project Status](documentation/PROJECT_STATUS_REPORT.md) · [Feature Matrix](documentation/FEATURE_COMPLETION_MATRIX.md) · [Remaining Work](documentation/REMAINING_WORK.md) |
-| **Architecture & Technical Specs** | [System Architecture](documentation/SYSTEM_ARCHITECTURE.md) · [Technology Stack](documentation/TECHNOLOGY_STACK.md) · [API Documentation](documentation/API_DOCUMENTATION.md) · [Database Documentation](documentation/DATABASE_DOCUMENTATION.md) · [Algorithms & Evaluation](documentation/ALGORITHMS.md) · [Current Implementation](documentation/CURRENT_IMPLEMENTATION.md) |
-| **UI & Security** | [UI Documentation](documentation/UI_DOCUMENTATION.md) · [UI Redesign Report & Screenshots](documentation/UI_REDESIGN_REPORT.md) · [Security & Privacy](documentation/SECURITY_AND_PRIVACY.md) |
-| **Operations, Demo & Viva** | [Setup & Execution](documentation/SETUP_AND_EXECUTION.md) · [Testing & Verification](documentation/TESTING_AND_VERIFICATION.md) · [12-Minute Demonstration Guide](documentation/PROJECT_DEMONSTRATION.md) · [Viva Preparation (62 Q&A)](documentation/VIVA_PREPARATION.md) · [Original Contributions](documentation/ORIGINAL_CONTRIBUTIONS.md) |
+| # | Document | Coverage |
+| :-: | :--- | :--- |
+| **01** | [Project Overview & Provenance](docs/01_PROJECT_OVERVIEW_AND_PROVENANCE.md) | Abstract summary, problem statement, objectives, scope, CivicTrack attribution & status |
+| **02** | [Requirements & Actors](docs/02_REQUIREMENTS_AND_ACTORS.md) | 5-persona permission matrix, FR-1..FR-17, NFR-1..NFR-8 & feature completion matrix |
+| **03** | [System Architecture & Stack](docs/03_SYSTEM_ARCHITECTURE_AND_STACK.md) | Client-server architecture, pinned & locked tech stack, 4 Mermaid diagrams |
+| **04** | [Database Schema & Migrations](docs/04_DATABASE_SCHEMA_AND_MIGRATIONS.md) | 10-table dictionary, Mermaid ER diagram, concurrency, migrations `0→1→2` & seed catalog |
+| **05** | [REST API Reference](docs/05_REST_API_REFERENCE.md) | Backend module map & complete 37-endpoint API reference |
+| **06** | [Algorithms & Evaluation](docs/06_ALGORITHMS_AND_EVALUATION.md) | Priority scoring, `SequenceMatcher` duplicates, Wilson ranking & live benchmarks |
+| **07** | [UI Design & Accessibility](docs/07_UI_DESIGN_AND_ACCESSIBILITY.md) | React SPA routes, SWSC design tokens, accessibility & 32-figure visual manifest (`docs/assets/`) |
+| **08** | [Security, Privacy & Governance](docs/08_SECURITY_PRIVACY_AND_GOVERNANCE.md) | Bcrypt, HS256 JWT, `HttpOnly` cookie, CSRF header, `session_version`, `404` & upload guards |
+| **09** | [Testing & Verification](docs/09_TESTING_AND_VERIFICATION.md) | Live-verified backend/lint/build ledger, Playwright E2E suites & reproduction commands |
+| **10** | [Setup, Deployment & Limitations](docs/10_SETUP_DEPLOYMENT_AND_LIMITATIONS.md) | Local launcher, environment variables, Docker notes, open advisories & P0–P2 roadmap |
+| **11** | [Report Guide, Demo & Viva](docs/11_REPORT_GUIDE_DEMO_AND_VIVA.md) | Title placeholders, chapter ToC, 12-min demo script, 10 trade-offs & 62 viva Q&As |
 
 ---
 
@@ -403,5 +410,5 @@ Current, authoritative guides live in `documentation/` (prior-phase reports in `
 CampusVoice – SWSC is adapted from the **CivicTrack** hackathon project by Anmol ([`anmolugale13/CivicTrack`](https://github.com/anmolugale13/CivicTrack)). The upstream repository's README states that CivicTrack is licensed under the **MIT License**; however, the checked upstream tree contains no standalone MIT copyright and permission notice file. Please review the recorded attribution scope and module provenance before wider distribution:
 
 - [Third-Party Attribution Notice](NOTICE.md)
-- [Original Contributions & Module Provenance](documentation/ORIGINAL_CONTRIBUTIONS.md)
+- [Project Overview & Original Contributions](docs/01_PROJECT_OVERVIEW_AND_PROVENANCE.md)
 - [Upstream CivicTrack Repository](https://github.com/anmolugale13/CivicTrack#license)

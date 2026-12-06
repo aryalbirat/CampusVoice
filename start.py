@@ -89,7 +89,7 @@ def main():
     parser.add_argument("--demo", action="store_true", help="Seed synthetic accounts and complaints on an empty database.")
     args = parser.parse_args()
     if sys.version_info[:2] != (3, 12):
-        parser.exit(1, "Python 3.12 is required. See documentation/SETUP_AND_EXECUTION.md.\n")
+        parser.exit(1, "Python 3.12 is required. See docs/10_SETUP_DEPLOYMENT_AND_LIMITATIONS.md.\n")
     processes = []
     try:
         node = shutil.which("node")
