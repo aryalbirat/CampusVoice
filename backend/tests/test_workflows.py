@@ -37,7 +37,7 @@ class LivePortal(unittest.TestCase):
             server.bind(("127.0.0.1", 0))
             cls.port = server.getsockname()[1]
         cls.base = f"http://127.0.0.1:{cls.port}"
-        cls.db_path = Path(cls.directory.name) / "civictrack.db"
+        cls.db_path = Path(cls.directory.name) / "campusvoice.db"
         cls.seed()
         cls.addClassCleanup(cls.stop_api)
         cls.start_api()
