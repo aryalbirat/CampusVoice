@@ -17,14 +17,14 @@ Verified directly against `backend/app/main.py`, `backend/app/schemas.py`, and a
 | `backend/app/scoring.py` | `score_priority`, `normalize`, `sequence_similarity`, `wilson_score`, `KEYWORD_TIERS`, `PRIORITY_BANDS`, and `DUPLICATE_THRESHOLD = 0.68`. |
 | `backend/app/utils.py` | `generate_reference_code`, `public_complaints` scope filter, `find_possible_duplicate`, `OPEN_STATUSES`, `sla_hours_for_priority`, and `is_sla_breached`. |
 | `backend/app/seed.py` | Standalone CLI supporting `--demo` (non-destructive 7-user / 6-case seed) and `--admin EMAIL` (interactive administrator provisioning). |
-| `backend/app/routers/auth_router.py` | Registration, login (blocking legacy CivicTrack credentials), logout, `/me`, and private study-profile updates (5 endpoints). |
+| `backend/app/routers/auth_router.py` | Registration, login (blocking legacy default credentials), logout, `/me`, and private study-profile updates (5 endpoints). |
 | `backend/app/routers/complaints_router.py` | Categories, intake + magic-byte upload validation, public/owner/queue lists, batch vote-state, visibility-scoped detail, attachment download, pending edit/withdraw, voting, discussion, staff lifecycle/replies, and admin reassignment (17 endpoints). |
 | `backend/app/routers/analytics_router.py` | Public summary counters and staff/admin public-only operational analytics (2 endpoints). |
 | `backend/app/routers/admin_router.py` | Department CRUD, staff directory/creation/reassignment, student directory/suspension, and comment moderation queue (10 endpoints). |
 | `backend/app/routers/notifications_router.py` | Paginated owner-scoped notifications and mark-read endpoint (2 endpoints). |
 | `backend/evaluate_algorithms.py` | Reproducible CLI evaluating `scoring.py` against `backend/evaluation/fixtures.json`. |
 | `backend/tests/test_workflows.py` | 10 live-HTTP end-to-end workflow, concurrency, RBAC, and security tests against a real Uvicorn subprocess. |
-| `backend/tests/test_migration.py` | 2 isolated SQLite additive migration tests (`legacy_schema.sql` `v0 → v2` and CampusVoice `v1 → v2`). |
+| `backend/tests/test_migration.py` | 3 isolated SQLite additive & legacy DB file migration tests (`legacy_schema.sql` `v0 → v2`, `v1 → v2`, and dual-file conflict guard). |
 
 ---
 
@@ -34,7 +34,7 @@ Verified directly against `backend/app/main.py`, `backend/app/schemas.py`, and a
 | :-: | :--- | :--- | :--- | :--- | :--- |
 | 1 | `GET` | `/api/health` | Public | Returns `{"status": "ok", "service": "CampusVoice – SWSC"}`. | `200` |
 | 2 | `POST` | `/api/auth/register` | Public | JSON `name` (2–100), `email`, `password` (10–72 UTF-8 bytes), optional `study_profile`. Creates `citizen` role, sets cookie, returns `Token`. | `201`, `409`, `422` |
-| 3 | `POST` | `/api/auth/login` | Public | JSON `email`, `password` (1–72 bytes). Rejects inactive accounts & legacy CivicTrack defaults; sets cookie, returns `Token`. | `200`, `401`, `422` |
+| 3 | `POST` | `/api/auth/login` | Public | JSON `email`, `password` (1–72 bytes). Rejects inactive accounts & legacy default credentials; sets cookie, returns `Token`. | `200`, `401`, `422` |
 | 4 | `POST` | `/api/auth/logout` | Header `X-CampusVoice-Request: 1` | Clears `campusvoice_session` cookie (`path=/api`). | `204`, `403` |
 | 5 | `GET` | `/api/auth/me` | Signed in | Returns `SessionUserOut` (account, optional `department`/`department_id`, and caller's private `study_profile`). | `200`, `401` |
 | 6 | `PUT` | `/api/auth/study-profile` | Student (`citizen`) | JSON optional `programme` (`BCA`/`BBM`/`BBS`/`BSW`/`Other`), `semester` (strict int `1–8`), `academic_year` (strict int `1–4`). All-null clears row. | `200`, `401`, `403`, `422` |

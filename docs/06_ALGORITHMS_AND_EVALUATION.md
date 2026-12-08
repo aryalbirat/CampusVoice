@@ -114,7 +114,7 @@ All **18 / 18** fixtures matched exact integer scores and band labels across ban
 
 | Threshold | TP | FP | TN | FN | Accuracy | Precision | Recall | F1 Score | Operating Characteristic |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `0.55` (Inherited CivicTrack) | 6 | 4 | 4 | 2 | `0.625` | `0.600` | `0.750` | `0.667` | Higher false-positive noise on templated faults (`n2`, `n8`). |
+| `0.55` (Earlier Baseline) | 6 | 4 | 4 | 2 | `0.625` | `0.600` | `0.750` | `0.667` | Higher false-positive noise on templated faults (`n2`, `n8`). |
 | **`0.68` (Implemented SWSC)** | **5** | **2** | **6** | **3** | **`0.688`** | **`0.714`** | **`0.625`** | **`0.667`** | **Optimal trade-off:** improves precision over `0.55` while preserving peak `F1`, cleanly separating `n2` (`0.6667`) from `d8` (`0.6822`). |
 | `0.78` (Strict) | 4 | 2 | 6 | 4 | `0.625` | `0.667` | `0.500` | `0.571` | Drops recall (`d8`) without eliminating template FPs (`n1`, `n4`). |
 
