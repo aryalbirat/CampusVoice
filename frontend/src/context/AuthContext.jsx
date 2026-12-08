@@ -9,7 +9,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const abort = new AbortController();
-    localStorage.removeItem("civictrack_token");
+    localStorage.removeItem("civictrack_token"); // Clear legacy pre-cookie JWT if present.
     client.get("/api/auth/me", { signal: abort.signal })
       .then(({ data }) => setUser(data))
       .catch(() => {})

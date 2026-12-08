@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import Brand from "./Brand";
 import { useAuth } from "../context/AuthContext";
 
@@ -26,8 +26,8 @@ export default function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
+        <span>CampusVoice – Southwestern State College</span>
         <span>Independent academic prototype</span>
-        <a href="https://github.com/anmolugale13/CivicTrack">Adapted from CivicTrack <ArrowUpRight className="icon" /></a>
       </div>
     </div>
   </footer>;
