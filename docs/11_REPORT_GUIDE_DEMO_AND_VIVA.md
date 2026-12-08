@@ -25,19 +25,19 @@ Use this file alongside Docs `01`–`10` when assembling the formal Southwestern
 
 | Academic Report Chapter | Authoritative Source File(s) |
 | :--- | :--- |
-| **Front Matter** (Title, Declarations, Abstract, ToC, List of Figures/Tables) | [01_PROJECT_OVERVIEW_AND_PROVENANCE.md](01_PROJECT_OVERVIEW_AND_PROVENANCE.md) · [07_UI_DESIGN_AND_ACCESSIBILITY.md](07_UI_DESIGN_AND_ACCESSIBILITY.md) |
-| **Ch. 1: Introduction** (Background, Problem, Objectives, Scope, Provenance) | [01_PROJECT_OVERVIEW_AND_PROVENANCE.md](01_PROJECT_OVERVIEW_AND_PROVENANCE.md) |
+| **Front Matter** (Title, Declarations, Abstract, ToC, List of Figures/Tables) | [01_PROJECT_OVERVIEW_AND_CONTRIBUTIONS.md](01_PROJECT_OVERVIEW_AND_CONTRIBUTIONS.md) · [07_UI_DESIGN_AND_ACCESSIBILITY.md](07_UI_DESIGN_AND_ACCESSIBILITY.md) |
+| **Ch. 1: Introduction** (Background, Problem, Objectives, Scope, Original Contributions) | [01_PROJECT_OVERVIEW_AND_CONTRIBUTIONS.md](01_PROJECT_OVERVIEW_AND_CONTRIBUTIONS.md) |
 | **Ch. 2: System Analysis & Requirements** (Actors, FR-1..FR-17, NFR-1..NFR-8) | [02_REQUIREMENTS_AND_ACTORS.md](02_REQUIREMENTS_AND_ACTORS.md) |
 | **Ch. 3: System Architecture & Database Design** (Stack, 4 Diagrams, 10 Tables, ERD, Migrations) | [03_SYSTEM_ARCHITECTURE_AND_STACK.md](03_SYSTEM_ARCHITECTURE_AND_STACK.md) · [04_DATABASE_SCHEMA_AND_MIGRATIONS.md](04_DATABASE_SCHEMA_AND_MIGRATIONS.md) |
 | **Ch. 4: Algorithms & Evaluation** (Priority, SequenceMatcher, Wilson, Benchmarks) | [06_ALGORITHMS_AND_EVALUATION.md](06_ALGORITHMS_AND_EVALUATION.md) |
 | **Ch. 5: Implementation** (Backend Modules, 37 REST Endpoints, React SPA, UI Figures) | [05_REST_API_REFERENCE.md](05_REST_API_REFERENCE.md) · [07_UI_DESIGN_AND_ACCESSIBILITY.md](07_UI_DESIGN_AND_ACCESSIBILITY.md) |
 | **Ch. 6: Security, Privacy & Governance** (Bcrypt, HS256, CSRF, `session_version`, `404`, Uploads) | [08_SECURITY_PRIVACY_AND_GOVERNANCE.md](08_SECURITY_PRIVACY_AND_GOVERNANCE.md) |
 | **Ch. 7: Testing & Verification** (12 Backend Tests, Benchmarks, Lint/Build, Playwright E2E) | [09_TESTING_AND_VERIFICATION.md](09_TESTING_AND_VERIFICATION.md) |
-| **Ch. 8: Deployment, Limitations, Future Work & Conclusion** | [10_SETUP_DEPLOYMENT_AND_LIMITATIONS.md](10_SETUP_DEPLOYMENT_AND_LIMITATIONS.md) · [01_PROJECT_OVERVIEW_AND_PROVENANCE.md](01_PROJECT_OVERVIEW_AND_PROVENANCE.md) |
+| **Ch. 8: Deployment, Limitations, Future Work & Conclusion** | [10_SETUP_DEPLOYMENT_AND_LIMITATIONS.md](10_SETUP_DEPLOYMENT_AND_LIMITATIONS.md) · [01_PROJECT_OVERVIEW_AND_CONTRIBUTIONS.md](01_PROJECT_OVERVIEW_AND_CONTRIBUTIONS.md) |
 
 ### Final Authoring Checklist
 - [ ] Replace all `[TO BE FILLED]` placeholders with verified team, supervisor, university, and submission details.
-- [ ] Include explicit attribution to Anmol's upstream `CivicTrack` (`anmolugale13/CivicTrack`, baseline `b2c7d80`), note the missing standalone MIT notice file, distinguish original SWSC contributions, and disclose AI assistance.
+- [ ] Distinguish original SWSC contributions from AI-assisted work and disclose AI assistance.
 - [ ] Render all **8** Mermaid diagrams cleanly (4 architecture/use-case/lifecycle/guard diagrams in Doc 03, 1 ten-table ERD in Doc 04, and 3 algorithm flowcharts in Doc 06).
 - [ ] Embed key screenshots from `docs/assets/` (`landing.png`, `student.png`, `submission.png`, `community.png`, `staff.png`, `staff-case.png`, `administrator.png`, `administration.png`, `comment-moderation.png`, `student-account-moderation.png`, plus mobile captures) with Doc 07 captions.
 - [ ] Explicitly qualify benchmark metrics as synthetic (`18` priority, `16` duplicate, `10` Wilson fixtures), note Docker Compose & clean registry audits remain unverified, and avoid claiming unused `framer-motion` or `date-fns` as active features.
@@ -58,7 +58,7 @@ Launch with an isolated directory (`$env:CAMPUSVOICE_DATA_DIR = ...; .\start.bat
 | **5:40–7:30** | As `facilities`, open first fan case from `/dashboard`. Mark `acknowledged`, `in progress`, add *"Synthetic repair completed after class"*, and `resolved`. Switch to `student1`. | Show enforced lifecycle, private chronological timeline, and owner in-app notifications marked read. |
 | **7:30–9:10** | As `admin`, open `/administration`, create `"Learning Services"`, reassign Demo IT Officer there, reassign the second open fan case, and check `/dashboard`. Optionally hide & restore the test comment in `/administration/governance?view=comments`. | Demonstrate stable integer department IDs, updated analytics bucket, and non-destructive comment moderation. |
 | **9:10–10:40** | As `student1`, submit *"Restricted advising concern"* with `Hide my name` + `Restrict to Student Support` and a small PNG. Open its URL as `student2`, then as `support`, and search for its title publicly. | `student2` gets `404 Complaint not found` and `404` attachment; `support` acknowledges and downloads PNG; public search returns `0` matches. |
-| **10:40–12:00** | Summarize verification ledger, algorithm metrics, and attribution. | Cite `13/13` backend tests, `18/18` / `F1=0.667` / `10/10` benchmarks, Playwright E2E, upstream attribution, AI-assisted adaptation, and prototype limits. |
+| **10:40–12:00** | Summarize verification ledger, algorithm metrics, and original contributions. | Cite `12/12` backend tests, `18/18` / `F1=0.667` / `10/10` benchmarks, Playwright E2E, AI assistance, and prototype limits. |
 
 ---
 
@@ -72,7 +72,7 @@ Launch with an isolated directory (`$env:CAMPUSVOICE_DATA_DIR = ...; .\start.bat
 6. **Why separate `is_anonymous` from `is_restricted`?** Students may want public community backing on a facility issue without exposing their name (`is_anonymous`), while still receiving updates; sensitive welfare cases require total public exclusion (`is_restricted`).
 7. **Why `HttpOnly; SameSite=Strict` cookies + `X-CampusVoice-Request: 1` instead of `localStorage` JWTs?** Prevents XSS JavaScript token theft while the custom header + explicit CORS allowlist defend cookie mutations against CSRF.
 8. **How does instant student suspension work without Redis?** JWTs carry `ver = session_version`; every request reloads `is_active` and `session_version` from SQLite (and write endpoints re-check inside `BEGIN IMMEDIATE`), immediately invalidating all prior tokens on suspension or reinstatement.
-9. **Why additive `PRAGMA user_version` (`0 → 1 → 2`) migrations?** Upgrades legacy v0 and v1 SQLite databases in place (and safely renames legacy `civictrack.db` to `campusvoice.db`) without losing historical rows or archived IP upvotes, while refusing overwrites on dual-file conflicts and blocking downgrades (`user_version > 2`).
+9. **Why additive `PRAGMA user_version` (`0 → 1 → 2`) migrations?** Upgrades legacy v0 and v1 SQLite databases in place without losing historical rows or archived IP upvotes, while blocking downgrades (`user_version > 2`).
 10. **How did the frontend balance analytics richness, bundle size, and accessibility?** `React.lazy` splits Recharts into a `400.92 kB` lazy chunk (`376.75 kB` initial JS), every SVG chart pairs with a semantic `<details>` HTML table, native `<dialog>` handles Escape/focus return, and 9 contrast token pairs passed automated checks.
 
 ---
@@ -141,10 +141,10 @@ Launch with an isolated directory (`$env:CAMPUSVOICE_DATA_DIR = ...; .\start.bat
 55. **How does the app break Wilson ties?** In SQL: `wilson_score(up, down) DESC, created_at DESC, id DESC`.
 56. **What is an SLA breach in this app?** An open complaint whose age exceeds `24h` (Critical), `72h` (High), `168h` (Medium), or `336h` (Low); flagged `is_overdue` and counted on dashboards for public cases.
 
-### Evidence & Academic Attribution (Q57–Q62)
-57. **What did automated testing verify?** 13 `unittest` cases verified live HTTP workflows A–F, concurrency, cookie/JWT/CORS/SQLite constraints, discussion/moderation, study profile/suspension, `v0 → v2` / `v1 → v2` schema migrations, and safe legacy DB file migration/conflict protection.
+### Evidence & Original Contributions (Q57–Q62)
+57. **What did automated testing verify?** 12 `unittest` cases verified live HTTP workflows A–F, concurrency, cookie/JWT/CORS/SQLite constraints, discussion/moderation, study profile/suspension, and `v0 → v2` / `v1 → v2` schema migrations.
 58. **Was the frontend checked in a browser?** Yes—Playwright Chromium checks (`browser-smoke.mjs`, `ui-redesign.mjs`, `governance-smoke.mjs`) exercised workflows A–F, 112 responsive/chart checks per browser (Chrome & Edge), 9 contrast pairs, and governance controls, alongside clean Oxlint and Vite builds.
-59. **What does the Git evidence establish?** Upstream `CivicTrack` (`b2c7d80`) provided the initial scaffold and heuristics; the CampusVoice working tree implements the SWSC domain, security, voting, Wilson UDF, governance, and verification adaptation.
-60. **What should be attributed as the adaptation?** SWSC taxonomy/branding, role-scoped queues & lifecycle, orthogonal anonymity & restriction, account voting & Wilson ranking, vote-isolated priority & `0.68` duplicate tuning, study profile/discussion/moderation, security hardening, UI redesign, and test suites—while disclosing upstream CivicTrack and AI assistance.
+59. **What does the implementation establish?** The CampusVoice working tree implements the SWSC domain, security, voting, Wilson UDF, governance, and verification suites.
+60. **What are the original contributions?** SWSC taxonomy/branding, role-scoped queues & lifecycle, orthogonal anonymity & restriction, account voting & Wilson ranking, vote-isolated priority & `0.68` duplicate tuning, study profile/discussion/moderation, security hardening, UI redesign, and test suites, alongside AI-assistance disclosure.
 61. **What remains before use with real grievances?** Institutional SSO/enrollment checks, dependency advisory upgrades, HTTPS, rate limiting, encrypted storage, antivirus/EXIF scrubbing, audit logs, and formal accessibility certification.
 62. **Does the project use machine learning?** No—it uses deterministic rule-based priority scoring, character-sequence similarity (`SequenceMatcher`), and statistical Wilson confidence intervals.

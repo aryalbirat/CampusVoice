@@ -108,7 +108,7 @@ class Complaint(Base):
     status = Column(Enum(StatusEnum), nullable=False, default=StatusEnum.pending)
     priority = Column(Enum(PriorityEnum), nullable=False, default=PriorityEnum.medium)
     priority_score = Column(Integer, nullable=False, default=40)
-    upvotes = Column(Integer, default=0)  # Historical IP-based counter, retained for provenance.
+    upvotes = Column(Integer, default=0)  # Historical IP-based counter, retained for compatibility.
     is_anonymous = Column(Boolean, nullable=False, default=False)
     is_restricted = Column(Boolean, nullable=False, default=False, server_default="0", index=True)
     possible_duplicate_of = Column(Integer, ForeignKey("complaints.id"), nullable=True)

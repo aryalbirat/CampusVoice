@@ -6,10 +6,7 @@ from ..database import get_db, lock_writes
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-LEGACY_DEMO_PASSWORDS = {
-    "admin@civictrack.gov": "admin123",
-    "staff@civictrack.gov": "staff123",
-}
+LEGACY_DEMO_PASSWORDS = {"admin123", "staff123"}
 
 
 def session_response(user, response):
@@ -27,7 +24,7 @@ def register(payload: schemas.StudentRegistration, response: Response, db: Sessi
 @router.post("/login", response_model=schemas.Token)
 def login(payload: schemas.UserLogin, response: Response, db: Session = Depends(get_db)):
     user = auth.email_query(db, payload.email).order_by(models.User.id).first()
-    if not user or not user.is_active or LEGACY_DEMO_PASSWORDS.get(payload.email.lower()) == payload.password or not auth.verify_password(
+    if not user or not user.is_active or payload.password in LEGACY_DEMO_PASSWORDS or not auth.verify_password(
         payload.password, user.hashed_password
     ):
         raise HTTPException(401, "Incorrect email or password")

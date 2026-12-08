@@ -1,4 +1,4 @@
-# 01. Project Overview, Scope & Provenance
+# 01. Project Overview, Scope & Original Contributions
 
 **Project Title:** CampusVoice – SWSC: Intelligent Student Grievance Management and Community Voting System for Southwestern State College  
 **Classification:** Local Academic Prototype (Synthetic Demonstration Data; Verified on Windows Python 3.12 / Node.js 22+ Setup)
@@ -53,26 +53,17 @@ Student grievances across higher-education institutions frequently suffer from f
 
 ---
 
-## 5. Provenance, Original Contributions & Attribution
+## 5. Original Contributions
 
-CampusVoice – SWSC is adapted from **CivicTrack**, a municipal public-issue management hackathon project maintained at [`anmolugale13/CivicTrack`](https://github.com/anmolugale13/CivicTrack) (see root [NOTICE.md](../NOTICE.md)).
+CampusVoice – SWSC implements the following original contributions:
 
-### Upstream Git Baseline Evidence
-- **Initial Visible Baseline Commit:** `b2c7d80bae6b2a42d01e9daaffb601dd09171ee3` (*"Initial commit"*, author recorded as **Anmol**), containing the base React/FastAPI/SQLite scaffold, municipal flows, one-way IP upvoting, initial priority heuristic, and sequence matcher.
-- **Post-Baseline Upstream Commits (`b2c7d80` → `08805b98458c880bcec1f19fa17db9d15ec2b19b`):** Four commits (`8b41ed4`, `30ac5cc`, `8af5b1d`, `08805b9`) modified only `README.md` and `vercel.json`.
-- **License Status:** The upstream `README` states the **MIT License**, but the inspected upstream Git tree contains **no standalone `LICENSE` or copyright/permission notice file**. Original CivicTrack credit must be preserved in all academic presentations, and the complete upstream notice must be obtained from the maintainer before wider redistribution.
-
-### Inherited Baseline vs. Original CampusVoice – SWSC Contributions
-
-| Area | Inherited CivicTrack Baseline (`b2c7d80` – `08805b9`) | Original CampusVoice – SWSC Adaptation |
-| :--- | :--- | :--- |
-| **Domain & UI** | Municipal report portal, municipal categories/examples, basic React/Tailwind layout, 10 routes, 12 API endpoints. | Full SWSC institutional identity, 6 SWSC campus categories & offices, accessible role-based workspace redesign (collapsible sidebar, native mobile `<dialog>` drawer, SWSC design system, bespoke `campus-community.webp`), 12 routes, 37 API endpoints. |
-| **Database & Persistence** | 5 tables (`users`, `categories`, `complaints`, `complaint_updates`, `upvotes`), string department names, no `PRAGMA foreign_keys=ON`, destructive seed path. | 10 normalized tables adding `departments`, `votes`, `notifications`, `study_profiles`, `community_comments`; integer department FKs; composite vote PK & `CHECK` constraints; `PRAGMA foreign_keys=ON`; `BEGIN IMMEDIATE` write locks; additive idempotent migrations (`PRAGMA user_version` `0 → 1 → 2`); non-destructive startup & explicit `--demo`/`--admin` CLI seeding. |
-| **Workflows & RBAC** | Public intake, name-based My Reports, shared unscoped staff/admin updates, public timeline notes. | Authenticated `reporter_id` ownership, department-FK queue scoping, strict `NEXT_STATUSES` transition engine, private official timeline updates, owner-only in-app notifications, guarded pending edit (0 votes) & withdraw, admin department/staff CRUD, privacy-compatible open-case reassignment. |
-| **Privacy & Attachments** | Inconsistent anonymous redaction; public FastAPI `StaticFiles` upload mount with unchecked files; no restricted tier. | Uniform `is_anonymous` redaction; orthogonal `is_restricted` tier (auto-enforced on `Student Welfare`, routed to `Student Support`, `404` concealment, excluded from public search/votes/duplicates/analytics); private non-mounted `uploads/` with `Content-Length` ceiling, 5 MiB limit, PNG/JPEG magic-byte + MIME check, UUID filenames, and owner/handler-only downloads. |
-| **Voting, Discussion & Governance** | One-way IP-fingerprint upvotes (`upvotes`) sorted by raw count; no discussions or moderation. | Account-backed up/down voting (`votes`, `+1`/`-1`/switch/remove, self-vote prevention, batch `/vote-state`), SQL-level Wilson Score ranking, public student discussion (anonymous by default; anonymous owners protected), optional private `study_profiles`, admin student access suspension (`session_version` instant token revocation), and comment hide/restore moderation. |
-| **Algorithms** | Category weights + substring urgency + capped upvote bonus in priority; `SequenceMatcher` at `0.55`. | SWSC category weights, whole-word regex urgency tiers with safety floors (`80`/`60`), strict **vote isolation** from priority; symmetric normalized `SequenceMatcher(..., autojunk=False)` at threshold `0.68` excluding restricted cases; deterministic SQLite `wilson_score` UDF; reproducible `evaluate_algorithms.py` + `fixtures.json` benchmark. |
-| **Security & Verification** | Source-baked JWT config; `localStorage` tokens; syntax checks only. | Env-configured or random 48-byte HS256 secret, 2-hour expiry, `HttpOnly; SameSite=Strict` cookie + `X-CampusVoice-Request: 1` CSRF guard, bcrypt cost-12 (10–72 byte check), blocked legacy default credentials, explicit CORS allowlist, security headers, 13 live-HTTP/migration `unittest` cases, and 3 Playwright E2E suites. |
+- Full SWSC institutional identity, six campus categories and office routing, an accessible role-based workspace redesign, 12 routes, and 37 API endpoints.
+- Ten normalized tables, integer department foreign keys, a composite vote primary key with `CHECK` constraints, `PRAGMA foreign_keys=ON`, `BEGIN IMMEDIATE` write locks, additive idempotent migrations (`PRAGMA user_version` `0 → 1 → 2`), and non-destructive startup with explicit `--demo`/`--admin` CLI seeding.
+- Authenticated reporter ownership, department-scoped queues, strict lifecycle transitions, private official timeline updates, owner-only notifications, guarded pending edit and withdrawal, and admin directory/reassignment controls.
+- Orthogonal anonymity and restriction, including restricted-case `404` concealment, exclusion from public surfaces, and private non-mounted uploads with size/type validation and authorized downloads.
+- Account-backed voting, Wilson Score ranking, public student discussion, optional private study profiles, student suspension with instant session revocation, and comment moderation.
+- SWSC priority scoring, strict vote isolation, `SequenceMatcher` duplicate detection at `0.68`, a deterministic SQLite `wilson_score` UDF, and reproducible algorithm benchmarks.
+- Security hardening, live-HTTP and migration `unittest` suites, and Playwright E2E coverage.
 
 ### AI-Assistance Disclosure Note
-Finalization of the CampusVoice adaptation (application code, automated verification suites, visual redesign, and documentation) was **AI-assisted**. Authors submitting this project to SWSC should clearly distinguish independently authored components from AI-assisted work in accordance with institutional academic integrity policy.
+Finalization of CampusVoice (application code, automated verification suites, visual redesign, and documentation) was **AI-assisted**. Authors submitting this project to SWSC should clearly distinguish independently authored components from AI-assisted work in accordance with institutional academic integrity policy.

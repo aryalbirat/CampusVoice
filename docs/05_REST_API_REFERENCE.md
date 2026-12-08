@@ -24,7 +24,7 @@ Verified directly against `backend/app/main.py`, `backend/app/schemas.py`, and a
 | `backend/app/routers/notifications_router.py` | Paginated owner-scoped notifications and mark-read endpoint (2 endpoints). |
 | `backend/evaluate_algorithms.py` | Reproducible CLI evaluating `scoring.py` against `backend/evaluation/fixtures.json`. |
 | `backend/tests/test_workflows.py` | 10 live-HTTP end-to-end workflow, concurrency, RBAC, and security tests against a real Uvicorn subprocess. |
-| `backend/tests/test_migration.py` | 3 isolated SQLite additive & legacy DB file migration tests (`legacy_schema.sql` `v0 → v2`, `v1 → v2`, and dual-file conflict guard). |
+| `backend/tests/test_migration.py` | 2 isolated SQLite additive migration tests (`legacy_schema.sql` `v0 → v2` and `v1 → v2`). |
 
 ---
 

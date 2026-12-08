@@ -13,9 +13,8 @@ TESTS = Path(__file__).resolve().parent
 class LegacyMigration(unittest.TestCase):
     def test_additive_upgrade_preserves_archive_and_relations(self):
         with tempfile.TemporaryDirectory(prefix="campusvoice-legacy-") as directory:
-            legacy_path = Path(directory) / "civictrack.db"
             path = Path(directory) / "campusvoice.db"
-            with closing(sqlite3.connect(legacy_path)) as db, db:
+            with closing(sqlite3.connect(path)) as db, db:
                 db.executescript((TESTS / "legacy_schema.sql").read_text(encoding="utf-8"))
                 db.execute("INSERT INTO users(id, name, email, hashed_password, role, department) VALUES "
                            "(7, 'Synthetic Owner', 'old-user@example.com', 'fixture', 'citizen', NULL), "
@@ -43,7 +42,6 @@ class LegacyMigration(unittest.TestCase):
             )
             subprocess.run([sys.executable, "-c", script], cwd=TESTS.parent, env=env, check=True)
             self.assertTrue(path.exists())
-            self.assertFalse(legacy_path.exists())
             with closing(sqlite3.connect(path)) as db:
                 self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (2,))
                 self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
@@ -84,20 +82,3 @@ class LegacyMigration(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT count(*) FROM study_profiles").fetchone(), (0,))
                 self.assertEqual(db.execute("SELECT count(*) FROM community_comments").fetchone(), (0,))
 
-    def test_conflicting_legacy_and_current_databases_are_not_overwritten(self):
-        with tempfile.TemporaryDirectory(prefix="campusvoice-conflict-") as directory:
-            current_path = Path(directory) / "campusvoice.db"
-            legacy_path = Path(directory) / "civictrack.db"
-            current_bytes = b"current-campusvoice-placeholder"
-            legacy_bytes = b"legacy-database-placeholder"
-            current_path.write_bytes(current_bytes)
-            legacy_path.write_bytes(legacy_bytes)
-            env = {**os.environ, "CAMPUSVOICE_DATA_DIR": directory}
-            result = subprocess.run(
-                [sys.executable, "-c", "from app.initialize import initialize_database; initialize_database()"],
-                cwd=TESTS.parent, env=env, capture_output=True, text=True,
-            )
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Neither database was overwritten", result.stderr)
-            self.assertEqual(current_path.read_bytes(), current_bytes)
-            self.assertEqual(legacy_path.read_bytes(), legacy_bytes)

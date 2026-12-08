@@ -1,4 +1,4 @@
--- Schema generated from CivicTrack baseline b2c7d80 using SQLAlchemy and SQLite.
+-- Schema generated from the legacy v0 baseline using SQLAlchemy and SQLite.
 BEGIN TRANSACTION;
 CREATE TABLE categories (
 	id INTEGER NOT NULL, 

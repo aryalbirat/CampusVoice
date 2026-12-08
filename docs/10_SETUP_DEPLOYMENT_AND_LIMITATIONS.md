@@ -14,7 +14,7 @@ Verified against `start.py`, `start.bat`, `start.sh`, `docker-compose.yml`, `bac
 
 | Variable | Scope | Default Value | Verified Code Behavior |
 | :--- | :--- | :--- | :--- |
-| `CAMPUSVOICE_DATA_DIR` | Backend (`database.py`) | `backend/app` | Absolute directory storing `campusvoice.db` and private `uploads/`. Automatically migrates a legacy `civictrack.db` when `campusvoice.db` is absent, and refuses to overwrite if both exist. |
+| `CAMPUSVOICE_DATA_DIR` | Backend (`database.py`) | `backend/app` | Absolute directory storing `campusvoice.db` and private `uploads/`. |
 | `CAMPUSVOICE_JWT_SECRET` | Backend (`auth.py`) | Unset → random `secrets.token_urlsafe(48)` per process | Optional HS256 signing key. **Must be `>= 32` UTF-8 bytes if set** (setting a shorter or empty string raises `RuntimeError` at startup). Required for sessions to survive API restarts. |
 | `CAMPUSVOICE_SECURE_COOKIE` | Backend (`auth.py`) | Unset (`False`) | Set to `"1"` for HTTPS deployments to add the `Secure` attribute to `campusvoice_session`. |
 | `CAMPUSVOICE_ORIGINS` | Backend (`main.py`) | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated explicit CORS origin allowlist; wildcard `"*"` entries are ignored. |

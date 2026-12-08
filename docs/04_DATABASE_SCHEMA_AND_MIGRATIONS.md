@@ -181,7 +181,7 @@ erDiagram
 | `status` | `ENUM(StatusEnum)` | `NOT NULL`, default `pending` | One of `pending`, `acknowledged`, `in_progress`, `resolved`, `rejected`, `withdrawn`. |
 | `priority` | `ENUM(PriorityEnum)` | `NOT NULL`, default `medium` | Computed band: `low`, `medium`, `high`, `critical`. |
 | `priority_score` | `INTEGER` | `NOT NULL`, default `40` | Computed operational urgency score (`0–100`). |
-| `upvotes` | `INTEGER` | Default `0` | Archived historical IP counter retained for provenance; **does not drive active voting or Wilson ranking**. |
+| `upvotes` | `INTEGER` | Default `0` | Archived historical IP counter retained for compatibility; **does not drive active voting or Wilson ranking**. |
 | `is_anonymous` | `BOOLEAN` | `NOT NULL`, default `False` | Redacts `reporter_name` (`None`) on API output when `True`. |
 | `is_restricted` | `BOOLEAN` | `NOT NULL`, default `False`, server default `0`, `INDEX` | Restricts access strictly to owner, assigned restricted staff, and admins. |
 | `possible_duplicate_of` | `INTEGER` | `FK → complaints.id`, nullable | Self-referential advisory link to closest open public same-category case. |
@@ -237,7 +237,7 @@ erDiagram
 | :--- | :--- | :--- | :--- |
 | `id` | `INTEGER` | `PK`, `INDEX` | Legacy row identifier. |
 | `complaint_id` | `INTEGER` | `FK → complaints.id`, nullable | Referenced legacy complaint. |
-| `voter_fingerprint` | `VARCHAR` | `INDEX`, nullable | Archived upstream IP fingerprint; preserved read-only during migration and unused by CampusVoice. |
+| `voter_fingerprint` | `VARCHAR` | `INDEX`, nullable | Archived legacy IP fingerprint; preserved read-only during migration and unused by CampusVoice. |
 
 ---
 
@@ -253,8 +253,7 @@ erDiagram
 3. **Attachment Atomicity & Backup Policy:**
    - During `POST /api/complaints`, the ORM flushes the complaint and initial update, writes the image with exclusive mode `"xb"`, and commits SQLite; any ordinary failure unlinks the newly written file (`upload.unlink(missing_ok=True)`). Only a hard process crash between disk write and SQLite commit could leave an orphan file.
    - Back up the entire `CAMPUSVOICE_DATA_DIR` folder (both `campusvoice.db` and `uploads/`) while the application is stopped.
-4. **Safe Legacy Database File Migration & Additive Schema Migrations (`PRAGMA user_version` `0 → 1 → 2` in `backend/app/initialize.py`):**
-   - **Legacy filename migration (`migrate_legacy_database_file`):** Runs before SQLAlchemy opens `campusvoice.db`. If `campusvoice.db` does not exist and a legacy `civictrack.db` exists in `DATA_DIR`, it atomically renames `civictrack.db` (and any SQLite `-wal`/`-shm`/`-journal` sidecars) to `campusvoice.db`, preserving all records and uploads. If **both** files exist, startup refuses to overwrite either and raises a descriptive `RuntimeError` instructing the operator to resolve the conflict or point `CAMPUSVOICE_DATA_DIR` to the intended folder.
+4. **Additive Schema Migrations (`PRAGMA user_version` `0 → 1 → 2` in `backend/app/initialize.py`):**
    - Executed idempotently on FastAPI startup inside `BEGIN IMMEDIATE`.
    - **Forward-version guard:** Raises `RuntimeError` if `PRAGMA user_version > 2` so older binaries never corrupt newer databases.
    - **Version `0 → 1` (`migrate_legacy_schema`):** Creates missing tables, adds `department_id` (+ indexes) to `users`, `categories`, and `complaints`, backfills `departments` and `department_id` from legacy text labels, adds `is_restricted` (indexed) and `duplicate_similarity` to `complaints`, and inserts the 6 SWSC departments/categories (`ON CONFLICT DO NOTHING`) marking `Student Support` with `handles_restricted = 1`.

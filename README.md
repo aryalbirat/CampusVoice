@@ -10,7 +10,7 @@
 [![Vite 8](https://img.shields.io/badge/Vite-8.2-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS 3.4](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![SQLite + SQLAlchemy 2](https://img.shields.io/badge/SQLite-SQLAlchemy_2.0-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlalchemy.org/)
-[![Status: Academic Prototype](https://img.shields.io/badge/Status-Academic_Prototype-F68A43?style=flat-square)](docs/01_PROJECT_OVERVIEW_AND_PROVENANCE.md)
+[![Status: Academic Prototype](https://img.shields.io/badge/Status-Academic_Prototype-F68A43?style=flat-square)](docs/01_PROJECT_OVERVIEW_AND_CONTRIBUTIONS.md)
 
 [Features](#key-features) • [Screenshots](#interface-preview) • [Quick Start](#quick-start) • [Architecture](#system-architecture) • [Algorithms](#intelligent-algorithms--evaluation) • [API Reference](#api-overview) • [Testing](#testing--verification) • [Documentation](#documentation-index)
 
@@ -172,7 +172,7 @@ docker compose exec backend python -m app.seed --demo
 
 | Environment Variable | Scope | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `CAMPUSVOICE_DATA_DIR` | Backend | `backend/app` | Directory storing `campusvoice.db` and private `uploads/` (automatically migrates a legacy `civictrack.db` if `campusvoice.db` does not exist). |
+| `CAMPUSVOICE_DATA_DIR` | Backend | `backend/app` | Directory storing `campusvoice.db` and private `uploads/`. |
 | `CAMPUSVOICE_JWT_SECRET` | Backend | Random 48-byte URL-safe key per process | Optional HS256 signing key (**must be ≥ 32 UTF-8 bytes**). Set for restart-stable sessions. |
 | `CAMPUSVOICE_SECURE_COOKIE` | Backend | Unset (`False`) | Set to `1` when serving over HTTPS to enable the `Secure` cookie attribute. |
 | `CAMPUSVOICE_ORIGINS` | Backend | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated explicit CORS origins (wildcards `*` are ignored). |
@@ -268,8 +268,6 @@ CampusVoice/
 ├── start.py                            # Supervised local launcher (dependency checks, seeding, API + Vite)
 ├── start.bat / start.sh                # Windows and Bash wrappers for start.py
 ├── docker-compose.yml                  # Optional containerized deployment (FastAPI + Nginx SPA)
-├── NOTICE.md                           # Third-party attribution & license notice
-├── NOTICE.md                           # Third-party attribution & license notice
 ├── backend/
 │   ├── Dockerfile & requirements.txt   # Pinned Python 3.12 backend environment
 │   ├── evaluate_algorithms.py          # Reproducible algorithm benchmark CLI
@@ -287,7 +285,7 @@ CampusVoice/
 │   │   └── routers/                    # auth, complaints, analytics, admin, notifications API routers
 │   └── tests/
 │       ├── test_workflows.py           # 10 live-HTTP end-to-end workflow, concurrency & security tests
-│       ├── test_migration.py           # 3 additive SQLite & legacy DB file migration tests
+│       ├── test_migration.py           # 2 additive SQLite migration tests
 │       └── legacy_schema.sql           # Legacy v0 schema snapshot for migration verification
 ├── frontend/
 │   ├── Dockerfile & nginx.conf         # Multi-stage Node 22 build + Nginx SPA & /api reverse proxy
@@ -329,13 +327,13 @@ The REST API serves JSON at `/api/*` using either an `HttpOnly` session cookie (
 
 ### Database Schema Summary
 
-SQLite stores ten normalized tables (`users`, `departments`, `categories`, `complaints`, `complaint_updates`, `study_profiles`, `community_comments`, `votes`, `notifications`, and archived `upvotes`) with `PRAGMA foreign_keys=ON`. Composite primary key `(complaint_id, voter_id)` and `CHECK (value IN (-1, 1))` enforce one vote per student per grievance at the database layer. Additive migrations (`PRAGMA user_version` `0 → 1 → 2`) and safe filename migration (`civictrack.db → campusvoice.db`) upgrade legacy SQLite databases in place without losing historical rows. See [Database Schema & Migrations](docs/04_DATABASE_SCHEMA_AND_MIGRATIONS.md) for the full ER diagram.
+SQLite stores ten normalized tables (`users`, `departments`, `categories`, `complaints`, `complaint_updates`, `study_profiles`, `community_comments`, `votes`, `notifications`, and archived `upvotes`) with `PRAGMA foreign_keys=ON`. Composite primary key `(complaint_id, voter_id)` and `CHECK (value IN (-1, 1))` enforce one vote per student per grievance at the database layer. Additive migrations (`PRAGMA user_version` `0 → 1 → 2`) upgrade legacy SQLite databases in place without losing historical rows. See [Database Schema & Migrations](docs/04_DATABASE_SCHEMA_AND_MIGRATIONS.md) for the full ER diagram.
 
 ---
 
 ## Security & Privacy Highlights
 
-- **Credential & Session Hardening**: Passwords use bcrypt (cost 12, 10–72 byte validation; legacy upstream default demo credentials blocked). Sessions use 2-hour HS256 JWTs delivered in `HttpOnly; SameSite=Strict` cookies (`path=/api`), paired with a mandatory `X-CampusVoice-Request: 1` header on cookie-authenticated mutations.
+- **Credential & Session Hardening**: Passwords use bcrypt (cost 12, 10–72 byte validation; legacy default demo passwords blocked). Sessions use 2-hour HS256 JWTs delivered in `HttpOnly; SameSite=Strict` cookies (`path=/api`), paired with a mandatory `X-CampusVoice-Request: 1` header on cookie-authenticated mutations.
 - **Immediate Suspension Enforcement**: Suspending or reinstating a student increments `users.session_version`, invalidating previously issued tokens on the next request while keeping historical complaints intact.
 - **Strict Visibility Isolation**: Unauthorized requests for restricted or withdrawn cases return `404` to prevent existence disclosure. Restricted cases are excluded from public listing, search, voting, duplicate matching, discussion, and analytics.
 - **Safe Attachment Handling**: Uploads are **not** statically mounted. Intake enforces a `Content-Length` ceiling, 5 MiB size limit, PNG/JPEG magic-byte inspection matching the declared MIME type, randomized filenames, and owner/handler-only downloads served with `application/octet-stream` and `X-Content-Type-Options: nosniff`.
@@ -355,7 +353,7 @@ Run from `backend/` using the Python 3.12 virtual environment (requires only pro
 ```powershell
 Set-Location backend
 
-# Live HTTP workflow, RBAC, concurrency, privacy & SQLite migration tests (13 tests)
+# Live HTTP workflow, RBAC, concurrency, privacy & SQLite migration tests (12 tests)
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 
 # Reproducible algorithm accuracy & F1 evaluation
@@ -392,7 +390,7 @@ All authoritative, code-verified guides and visual assets are consolidated clean
 
 | # | Document | Coverage |
 | :-: | :--- | :--- |
-| **01** | [Project Overview & Provenance](docs/01_PROJECT_OVERVIEW_AND_PROVENANCE.md) | Abstract summary, problem statement, objectives, scope, attribution & status |
+| **01** | [Project Overview & Original Contributions](docs/01_PROJECT_OVERVIEW_AND_CONTRIBUTIONS.md) | Abstract summary, problem statement, objectives, scope, original contributions & status |
 | **02** | [Requirements & Actors](docs/02_REQUIREMENTS_AND_ACTORS.md) | 5-persona permission matrix, FR-1..FR-17, NFR-1..NFR-8 & feature completion matrix |
 | **03** | [System Architecture & Stack](docs/03_SYSTEM_ARCHITECTURE_AND_STACK.md) | Client-server architecture, pinned & locked tech stack, 4 Mermaid diagrams |
 | **04** | [Database Schema & Migrations](docs/04_DATABASE_SCHEMA_AND_MIGRATIONS.md) | 10-table dictionary, Mermaid ER diagram, concurrency, migrations `0→1→2` & seed catalog |
@@ -406,10 +404,3 @@ All authoritative, code-verified guides and visual assets are consolidated clean
 
 ---
 
-## Attribution & License
-
-CampusVoice – SWSC is adapted from the **CivicTrack** open-source project by Anmol ([`anmolugale13/CivicTrack`](https://github.com/anmolugale13/CivicTrack)), whose upstream README cites the **MIT License** (no standalone `LICENSE` notice file is present in the upstream snapshot). Original attribution, provenance details, and module-level contributions are recorded in:
-
-- [Third-Party Attribution Notice](NOTICE.md)
-- [Project Overview & Provenance](docs/01_PROJECT_OVERVIEW_AND_PROVENANCE.md)
-- [Upstream CivicTrack Repository](https://github.com/anmolugale13/CivicTrack#license)

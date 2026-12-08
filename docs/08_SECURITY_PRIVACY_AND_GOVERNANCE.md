@@ -8,7 +8,7 @@ Every safeguard below is verified directly against `backend/app/auth.py`, `backe
 
 - **Adaptive Salted Bcrypt:** Configured via `CryptContext(schemes=["bcrypt"], bcrypt__rounds=12, deprecated="auto")` with pinned `bcrypt 4.0.1` (`passlib 1.7.4`). Stored digests begin with `$2b$12$` and are excluded from all API response schemas (`UserOut`, `SessionUserOut`, `StudentDirectoryEntry`).
 - **Explicit Byte & Character Bounds:** Registration (`UserCreate`) requires `10–72` characters; both login and registration validate `len(password.encode("utf-8")) <= 72` and reject NUL bytes (`"\0"`) to prevent silent bcrypt truncation or errors on multi-byte UTF-8 input.
-- **Blocked Legacy Default Credentials:** `auth_router.py:9-12, 30` explicitly rejects known legacy default credentials (`admin@civictrack.gov` / `admin123` and `staff@civictrack.gov` / `staff123`) even if present inside an upgraded legacy database.
+- **Blocked Legacy Default Credentials:** `auth_router.py:9, 27` explicitly rejects known weak legacy demo passwords (`admin123`, `staff123`) even if present inside an upgraded legacy database.
 - **Non-Enumerating Login & Scrubbed Validation Errors:** Failed logins always return `401 "Incorrect email or password"`. `main.py:48-52` overrides `RequestValidationError` to emit only `loc` and `msg`, stripping Pydantic's `input` echo so invalid passwords are never reflected in `422` responses.
 
 ---
