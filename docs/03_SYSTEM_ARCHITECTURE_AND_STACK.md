@@ -15,7 +15,7 @@ CampusVoice – SWSC uses a clean, server-authoritative client-server architectu
    - Five modular FastAPI routers (`auth`, `complaints`, `analytics`, `admin`, `notifications`) plus `/api/health` serve **37** endpoints.
    - Layered dependency guards (`get_current_user`, `require_user`, `require_student`, `require_staff`, `require_admin`) verify cookies/bearer tokens, enforce the `X-CampusVoice-Request: 1` CSRF header on cookie writes, re-validate `is_active` and `session_version` against SQLite, and enforce ownership, department scoping, visibility isolation, and lifecycle state transitions.
 4. **Decision-Support Layer (`scoring.py`, `utils.py`):** Executes deterministic weighted priority scoring, `SequenceMatcher` duplicate candidate matching, SLA breach checks, and Wilson lower-bound calculations.
-5. **Persistence Layer (SQLAlchemy 2.0 + SQLite + Private Filesystem):** Persists 10 normalized relational tables in `<DATA_DIR>/civictrack.db` with `PRAGMA foreign_keys=ON`, `BEGIN IMMEDIATE` serialized write locks, and the deterministic `wilson_score(up, down)` SQLite UDF. Image attachments live outside SQLite in a non-mounted `<DATA_DIR>/uploads/` directory under randomized 32-hex UUID filenames.
+5. **Persistence Layer (SQLAlchemy 2.0 + SQLite + Private Filesystem):** Persists 10 normalized relational tables in `<DATA_DIR>/campusvoice.db` with `PRAGMA foreign_keys=ON`, `BEGIN IMMEDIATE` serialized write locks, and the deterministic `wilson_score(up, down)` SQLite UDF. Image attachments live outside SQLite in a non-mounted `<DATA_DIR>/uploads/` directory under randomized 32-hex UUID filenames.
 
 ---
 
@@ -49,7 +49,7 @@ CampusVoice – SWSC uses a clean, server-authoritative client-server architectu
 | **CSS & Styling** | `tailwindcss` / `postcss` / `autoprefixer` | `^3.4.19` / `^8.5.26` / `^10.5.4` | `3.4.19` / `8.5.26` / `10.5.4` | Tailwind utilities paired with SWSC CSS custom properties (`index.css`, `tailwind.config.js`). |
 | **Build & Lint** | `vite` / `@vitejs/plugin-react` / `oxlint` | `^8.2.2` / `^6.1.0` / `^1.79.0` | `8.2.2` / `6.1.1` / `1.81.0` | Fast ESM dev server with `/api` proxy, production bundling, and fast Rust-based React/hooks linting. |
 | **Type Stubs (Dev)** | `@types/react` / `@types/react-dom` | `^19.2.18` / `^19.2.4` | `19.2.18` / `19.2.5` | IDE IntelliSense support for JSX files (no TypeScript compilation step configured). |
-| **Inherited Unused Packages** | `framer-motion`, `date-fns`, `clsx` | `^13.1.1`, `^4.4.0`, `^2.1.1` | `13.1.1`, `4.4.0`, `2.1.1` | **Not imported anywhere in `frontend/src/`** (retained in manifest from upstream CivicTrack). `Home.jsx` uses pure CSS and `utils/format.js` uses native `Intl.DateTimeFormat`. |
+| **Inherited Unused Packages** | `framer-motion`, `date-fns`, `clsx` | `^13.1.1`, `^4.4.0`, `^2.1.1` | `13.1.1`, `4.4.0`, `2.1.1` | **Not imported anywhere in `frontend/src/`** (retained in manifest as unused legacy entries). `Home.jsx` uses pure CSS and `utils/format.js` uses native `Intl.DateTimeFormat`. |
 | **Containers (Optional)** | Docker (`python:3.12-slim`, `node:22-alpine`, `nginx:alpine`) | Compose v2 | Unverified at runtime | Optional containerized deployment; root `package-lock.json` is an inherited file outside the `frontend/` install boundary. |
 
 ---
@@ -69,7 +69,7 @@ flowchart LR
   Auth --> ORM["SQLAlchemy 2.0 ORM (BEGIN IMMEDIATE Write Lock)"]
   Policy --> ORM
   Algo --> ORM
-  ORM --> DB[("SQLite civictrack.db (10 Tables + wilson_score UDF)")]
+  ORM --> DB[("SQLite campusvoice.db (10 Tables + wilson_score UDF)")]
   Policy --> Files[("Private uploads/ Directory (UUID PNG/JPEG)")]
 ```
 

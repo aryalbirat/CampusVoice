@@ -1,6 +1,6 @@
 # 04. Database Design, Data Modeling & Migrations
 
-Verified directly against `backend/app/models.py`, `backend/app/database.py`, `backend/app/initialize.py`, and `backend/app/seed.py`. SQLite stores all 10 normalized tables in `<DATA_DIR>/civictrack.db` (where `DATA_DIR` resolves from `CAMPUSVOICE_DATA_DIR`, falling back to `CIVICTRACK_DATA_DIR`, then `backend/app`), while attachment bytes reside in `<DATA_DIR>/uploads/`. All `DateTime` columns store naive UTC (`utc_now()`) and are serialized with explicit `+00:00` offsets in API responses.
+Verified directly against `backend/app/models.py`, `backend/app/database.py`, `backend/app/initialize.py`, and `backend/app/seed.py`. SQLite stores all 10 normalized tables in `<DATA_DIR>/campusvoice.db` (where `DATA_DIR` resolves from `CAMPUSVOICE_DATA_DIR`, defaulting to `backend/app`), while attachment bytes reside in `<DATA_DIR>/uploads/`. All `DateTime` columns store naive UTC (`utc_now()`) and are serialized with explicit `+00:00` offsets in API responses.
 
 ---
 
@@ -140,7 +140,7 @@ erDiagram
 | `email` | `VARCHAR` | `UNIQUE`, `INDEX`, `NOT NULL` | Lowercased email queried case-insensitively (`func.lower`). |
 | `hashed_password` | `VARCHAR` | `NOT NULL` | Passlib bcrypt digest (`$2b$12$...`); never serialized in API responses. |
 | `role` | `ENUM(RoleEnum)` | `NOT NULL`, default `citizen` | `citizen` (student), `staff`, or `admin`. |
-| `department` | `VARCHAR` | Nullable | Legacy CivicTrack text label retained for migration compatibility. |
+| `department` | `VARCHAR` | Nullable | Legacy text label retained for migration compatibility. |
 | `department_id` | `INTEGER` | `FK → departments.id`, `INDEX`, nullable | Relational office assignment for `staff` accounts (`NULL` for students/admins). |
 | `is_active` | `BOOLEAN` | `NOT NULL`, default `True`, server default `1` | Access flag toggled by administrators during student suspension/reinstatement. |
 | `session_version` | `INTEGER` | `NOT NULL`, default `0`, server default `0` | Incremented on access state change to immediately revoke all previously issued JWTs. |
@@ -172,21 +172,21 @@ erDiagram
 | `title` | `VARCHAR` | `NOT NULL` | Concise issue title (`5–160` chars at API). |
 | `description` | `TEXT` | `NOT NULL` | Detailed description (`15–2000` chars at API). |
 | `category_id` | `INTEGER` | `FK → categories.id`, `NOT NULL` | Assigned grievance category. |
-| `reporter_id` | `INTEGER` | `FK → users.id`, nullable | Owning student account (required on new submissions; nullable for legacy CivicTrack guest records). |
-| `reporter_name` | `VARCHAR` | Nullable | Legacy CivicTrack reporter name text retained for migrated rows. |
+| `reporter_id` | `INTEGER` | `FK → users.id`, nullable | Owning student account (required on new submissions; nullable for legacy guest records). |
+| `reporter_name` | `VARCHAR` | Nullable | Legacy reporter name text retained for migrated rows. |
 | `location_text` | `VARCHAR` | Nullable | Optional campus building/room location (`≤ 180` chars at API). |
-| `latitude` | `FLOAT` | Nullable | Legacy CivicTrack geolocation column retained for migration compatibility (unused by CampusVoice). |
-| `longitude` | `FLOAT` | Nullable | Legacy CivicTrack geolocation column retained for migration compatibility (unused by CampusVoice). |
+| `latitude` | `FLOAT` | Nullable | Legacy geolocation column retained for migration compatibility (unused by CampusVoice). |
+| `longitude` | `FLOAT` | Nullable | Legacy geolocation column retained for migration compatibility (unused by CampusVoice). |
 | `image_path` | `VARCHAR` | Nullable | Randomized 32-hex filename (`<uuid4>.png` or `.jpg`) in private `UPLOAD_DIR`. |
 | `status` | `ENUM(StatusEnum)` | `NOT NULL`, default `pending` | One of `pending`, `acknowledged`, `in_progress`, `resolved`, `rejected`, `withdrawn`. |
 | `priority` | `ENUM(PriorityEnum)` | `NOT NULL`, default `medium` | Computed band: `low`, `medium`, `high`, `critical`. |
 | `priority_score` | `INTEGER` | `NOT NULL`, default `40` | Computed operational urgency score (`0–100`). |
-| `upvotes` | `INTEGER` | Default `0` | Archived historical CivicTrack IP counter retained for provenance; **does not drive active voting or Wilson ranking**. |
+| `upvotes` | `INTEGER` | Default `0` | Archived historical IP counter retained for provenance; **does not drive active voting or Wilson ranking**. |
 | `is_anonymous` | `BOOLEAN` | `NOT NULL`, default `False` | Redacts `reporter_name` (`None`) on API output when `True`. |
 | `is_restricted` | `BOOLEAN` | `NOT NULL`, default `False`, server default `0`, `INDEX` | Restricts access strictly to owner, assigned restricted staff, and admins. |
 | `possible_duplicate_of` | `INTEGER` | `FK → complaints.id`, nullable | Self-referential advisory link to closest open public same-category case. |
 | `duplicate_similarity` | `FLOAT` | Nullable | Similarity percentage (`0.0–100.0`, 1 decimal) when `≥ 68.0%`. |
-| `assigned_department` | `VARCHAR` | Nullable | Legacy CivicTrack text label retained for migration compatibility. |
+| `assigned_department` | `VARCHAR` | Nullable | Legacy text label retained for migration compatibility. |
 | `department_id` | `INTEGER` | `FK → departments.id`, `INDEX`, nullable | Active relational office handling the case. |
 | `created_at` | `DATETIME` | Default `utc_now` | Creation timestamp (UTC); drives SLA deadline & tie-breaking. |
 | `updated_at` | `DATETIME` | Default `utc_now`, `onupdate=utc_now` | Last modification timestamp (UTC); drives `sort=activity` queue order. |
@@ -232,7 +232,7 @@ erDiagram
 | `created_at` | `DATETIME` | `NOT NULL`, default `utc_now` | Alert timestamp (UTC). |
 | `read_at` | `DATETIME` | Nullable | Populated when student marks the notification read. |
 
-### 2.10 `upvotes` — Archived Legacy CivicTrack IP-Fingerprint Upvotes
+### 2.10 `upvotes` — Archived Legacy IP-Fingerprint Upvotes
 | Column | SQL Type | Constraints / Indexes | Purpose |
 | :--- | :--- | :--- | :--- |
 | `id` | `INTEGER` | `PK`, `INDEX` | Legacy row identifier. |
@@ -252,11 +252,12 @@ erDiagram
    - Acquiring SQLite's `RESERVED` lock upfront prevents lost updates under concurrent writes (such as concurrent threaded vote `PUT`s or a suspended student racing a write against `require_unchanged_session`).
 3. **Attachment Atomicity & Backup Policy:**
    - During `POST /api/complaints`, the ORM flushes the complaint and initial update, writes the image with exclusive mode `"xb"`, and commits SQLite; any ordinary failure unlinks the newly written file (`upload.unlink(missing_ok=True)`). Only a hard process crash between disk write and SQLite commit could leave an orphan file.
-   - Back up the entire `CAMPUSVOICE_DATA_DIR` folder (both `civictrack.db` and `uploads/`) while the application is stopped.
-4. **Additive Schema Migrations (`PRAGMA user_version` `0 → 1 → 2` in `backend/app/initialize.py`):**
+   - Back up the entire `CAMPUSVOICE_DATA_DIR` folder (both `campusvoice.db` and `uploads/`) while the application is stopped.
+4. **Safe Legacy Database File Migration & Additive Schema Migrations (`PRAGMA user_version` `0 → 1 → 2` in `backend/app/initialize.py`):**
+   - **Legacy filename migration (`migrate_legacy_database_file`):** Runs before SQLAlchemy opens `campusvoice.db`. If `campusvoice.db` does not exist and a legacy `civictrack.db` exists in `DATA_DIR`, it atomically renames `civictrack.db` (and any SQLite `-wal`/`-shm`/`-journal` sidecars) to `campusvoice.db`, preserving all records and uploads. If **both** files exist, startup refuses to overwrite either and raises a descriptive `RuntimeError` instructing the operator to resolve the conflict or point `CAMPUSVOICE_DATA_DIR` to the intended folder.
    - Executed idempotently on FastAPI startup inside `BEGIN IMMEDIATE`.
    - **Forward-version guard:** Raises `RuntimeError` if `PRAGMA user_version > 2` so older binaries never corrupt newer databases.
-   - **Version `0 → 1` (`migrate_civictrack`):** Creates missing tables, adds `department_id` (+ indexes) to `users`, `categories`, and `complaints`, backfills `departments` and `department_id` from legacy text labels, adds `is_restricted` (indexed) and `duplicate_similarity` to `complaints`, and inserts the 6 SWSC departments/categories (`ON CONFLICT DO NOTHING`) marking `Student Support` with `handles_restricted = 1`.
+   - **Version `0 → 1` (`migrate_legacy_schema`):** Creates missing tables, adds `department_id` (+ indexes) to `users`, `categories`, and `complaints`, backfills `departments` and `department_id` from legacy text labels, adds `is_restricted` (indexed) and `duplicate_similarity` to `complaints`, and inserts the 6 SWSC departments/categories (`ON CONFLICT DO NOTHING`) marking `Student Support` with `handles_restricted = 1`.
    - **Version `1 → 2`:** Ensures `study_profiles` and `community_comments` exist, adds `is_active` (`DEFAULT 1`) and `session_version` (`DEFAULT 0`) to `users`, and sets `PRAGMA user_version = 2`.
 
 ---
