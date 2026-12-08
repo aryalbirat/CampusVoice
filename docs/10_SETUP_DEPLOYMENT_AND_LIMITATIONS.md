@@ -14,13 +14,15 @@ Verified against `start.py`, `start.bat`, `start.sh`, `docker-compose.yml`, `bac
 
 | Variable | Scope | Default Value | Verified Code Behavior |
 | :--- | :--- | :--- | :--- |
-| `CAMPUSVOICE_DATA_DIR` | Backend (`database.py`) | Falls back to `CIVICTRACK_DATA_DIR`, then `backend/app` | Absolute directory storing `civictrack.db` and private `uploads/`. |
+| `CAMPUSVOICE_DATA_DIR` | Backend (`database.py`) | `backend/app` | Absolute directory storing `campusvoice.db` and private `uploads/`. Automatically migrates a legacy `civictrack.db` when `campusvoice.db` is absent, and refuses to overwrite if both exist. |
 | `CAMPUSVOICE_JWT_SECRET` | Backend (`auth.py`) | Unset → random `secrets.token_urlsafe(48)` per process | Optional HS256 signing key. **Must be `>= 32` UTF-8 bytes if set** (setting a shorter or empty string raises `RuntimeError` at startup). Required for sessions to survive API restarts. |
 | `CAMPUSVOICE_SECURE_COOKIE` | Backend (`auth.py`) | Unset (`False`) | Set to `"1"` for HTTPS deployments to add the `Secure` attribute to `campusvoice_session`. |
 | `CAMPUSVOICE_ORIGINS` | Backend (`main.py`) | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated explicit CORS origin allowlist; wildcard `"*"` entries are ignored. |
 | `CAMPUSVOICE_API_TARGET` | Frontend (`vite.config.js`) | `http://127.0.0.1:8000` | Upstream API target for Vite's `/api` dev and preview proxy. |
 | `VITE_API_URL` | Frontend build (`client.js`, `.env`) | `""` (empty, same-origin `/api`) | Optional cross-origin API base URL embedded at build time (requires matching CORS & cookie configuration). |
-| `CAMPUSVOICE_PLAYWRIGHT` / `CAMPUSVOICE_BROWSER_CHANNEL` / `CAMPUSVOICE_UI_URL` / `CAMPUSVOICE_SCREEN_DIR` | Frontend E2E (`frontend/tests/*.mjs`) | `"playwright"` / `"chrome"` / `"http://127.0.0.1:5173"` / unset | Optional overrides for Playwright module path, browser channel (`chrome` or `msedge`), UI URL, and screenshot directory. |
+| `CAMPUSVOICE_PLAYWRIGHT` / `CAMPUSVOICE_BROWSER_CHANNEL` / `CAMPUSVOICE_UI_URL` / `CAMPUSVOICE_SCREEN_DIR` / `CAMPUSVOICE_SCREENSHOT` | Frontend E2E (`frontend/tests/*.mjs`) | `"playwright"` / `"chrome"` / `"http://127.0.0.1:5173"` / unset / unset | Optional overrides for Playwright module path, browser channel (`chrome` or `msedge`), UI URL, screenshot directory (`ui-redesign.mjs`, `governance-smoke.mjs`), and single mobile screenshot output (`browser-smoke.mjs`). |
+
+> **Configuration Note:** The backend reads OS process environment variables directly via `os.environ.get(...)` and does **not** load a `backend/.env` file (`python-dotenv` and `pydantic-settings` are intentionally unused). Only `frontend/.env` exists in the repository (defining an empty `VITE_API_URL=` default for same-origin `/api` proxying).
 
 ---
 
@@ -82,7 +84,6 @@ docker compose exec backend python -m app.seed --demo
    - `python-jose 3.3.0`: Published advisories ([`GHSA-cjwg-qfpm-7377`](https://github.com/advisories/GHSA-cjwg-qfpm-7377), [`GHSA-6c5p-j8vq-pqhj`](https://github.com/advisories/GHSA-6c5p-j8vq-pqhj)); CampusVoice restricts JWTs to symmetric `HS256` (avoiding JWE/OpenSSH paths), but migrating to a maintained library such as `PyJWT` is recommended.
    - Clean registry installation (`pip install` / `npm ci` against live registries) and vulnerability audits (`pip-audit` / `npm audit`) remain blocked/unexecuted in the offline build environment (`WinError 10013` / `ConnectionRefused`).
 5. **Browser & Accessibility Gaps:** Automated UI verification ran on Chromium engines (Chrome and Edge) only; Firefox, Safari/WebKit, physical mobile hardware, screen readers (NVDA/JAWS/VoiceOver), and formal WCAG 2.2 AA certification remain outside tested scope.
-6. **Upstream License Notice Gap:** Confirm the full standalone MIT copyright and permission notice with the upstream `anmolugale13/CivicTrack` maintainer prior to wider distribution.
 
 ---
 

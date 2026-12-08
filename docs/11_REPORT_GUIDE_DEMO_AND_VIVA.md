@@ -38,7 +38,7 @@ Use this file alongside Docs `01`–`10` when assembling the formal Southwestern
 ### Final Authoring Checklist
 - [ ] Replace all `[TO BE FILLED]` placeholders with verified team, supervisor, university, and submission details.
 - [ ] Include explicit attribution to Anmol's upstream `CivicTrack` (`anmolugale13/CivicTrack`, baseline `b2c7d80`), note the missing standalone MIT notice file, distinguish original SWSC contributions, and disclose AI assistance.
-- [ ] Render all **5** Mermaid diagrams (System Architecture, Use Cases, Complaint Lifecycle, Auth/Visibility Guard Flow, and 10-Table ERD) cleanly.
+- [ ] Render all **8** Mermaid diagrams cleanly (4 architecture/use-case/lifecycle/guard diagrams in Doc 03, 1 ten-table ERD in Doc 04, and 3 algorithm flowcharts in Doc 06).
 - [ ] Embed key screenshots from `docs/assets/` (`landing.png`, `student.png`, `submission.png`, `community.png`, `staff.png`, `staff-case.png`, `administrator.png`, `administration.png`, `comment-moderation.png`, `student-account-moderation.png`, plus mobile captures) with Doc 07 captions.
 - [ ] Explicitly qualify benchmark metrics as synthetic (`18` priority, `16` duplicate, `10` Wilson fixtures), note Docker Compose & clean registry audits remain unverified, and avoid claiming unused `framer-motion` or `date-fns` as active features.
 
@@ -58,7 +58,7 @@ Launch with an isolated directory (`$env:CAMPUSVOICE_DATA_DIR = ...; .\start.bat
 | **5:40–7:30** | As `facilities`, open first fan case from `/dashboard`. Mark `acknowledged`, `in progress`, add *"Synthetic repair completed after class"*, and `resolved`. Switch to `student1`. | Show enforced lifecycle, private chronological timeline, and owner in-app notifications marked read. |
 | **7:30–9:10** | As `admin`, open `/administration`, create `"Learning Services"`, reassign Demo IT Officer there, reassign the second open fan case, and check `/dashboard`. Optionally hide & restore the test comment in `/administration/governance?view=comments`. | Demonstrate stable integer department IDs, updated analytics bucket, and non-destructive comment moderation. |
 | **9:10–10:40** | As `student1`, submit *"Restricted advising concern"* with `Hide my name` + `Restrict to Student Support` and a small PNG. Open its URL as `student2`, then as `support`, and search for its title publicly. | `student2` gets `404 Complaint not found` and `404` attachment; `support` acknowledges and downloads PNG; public search returns `0` matches. |
-| **10:40–12:00** | Summarize verification ledger, algorithm metrics, and CivicTrack attribution. | Cite `12/12` backend tests, `18/18` / `F1=0.667` / `10/10` benchmarks, Playwright E2E, CivicTrack foundation, AI-assisted adaptation, and prototype limits. |
+| **10:40–12:00** | Summarize verification ledger, algorithm metrics, and attribution. | Cite `13/13` backend tests, `18/18` / `F1=0.667` / `10/10` benchmarks, Playwright E2E, upstream attribution, AI-assisted adaptation, and prototype limits. |
 
 ---
 
@@ -72,7 +72,7 @@ Launch with an isolated directory (`$env:CAMPUSVOICE_DATA_DIR = ...; .\start.bat
 6. **Why separate `is_anonymous` from `is_restricted`?** Students may want public community backing on a facility issue without exposing their name (`is_anonymous`), while still receiving updates; sensitive welfare cases require total public exclusion (`is_restricted`).
 7. **Why `HttpOnly; SameSite=Strict` cookies + `X-CampusVoice-Request: 1` instead of `localStorage` JWTs?** Prevents XSS JavaScript token theft while the custom header + explicit CORS allowlist defend cookie mutations against CSRF.
 8. **How does instant student suspension work without Redis?** JWTs carry `ver = session_version`; every request reloads `is_active` and `session_version` from SQLite (and write endpoints re-check inside `BEGIN IMMEDIATE`), immediately invalidating all prior tokens on suspension or reinstatement.
-9. **Why additive `PRAGMA user_version` (`0 → 1 → 2`) migrations?** Upgrades legacy CivicTrack and v1 SQLite databases in place without losing historical rows or archived IP upvotes, while blocking accidental downgrades (`user_version > 2`).
+9. **Why additive `PRAGMA user_version` (`0 → 1 → 2`) migrations?** Upgrades legacy v0 and v1 SQLite databases in place (and safely renames legacy `civictrack.db` to `campusvoice.db`) without losing historical rows or archived IP upvotes, while refusing overwrites on dual-file conflicts and blocking downgrades (`user_version > 2`).
 10. **How did the frontend balance analytics richness, bundle size, and accessibility?** `React.lazy` splits Recharts into a `400.92 kB` lazy chunk (`376.75 kB` initial JS), every SVG chart pairs with a semantic `<details>` HTML table, native `<dialog>` handles Escape/focus return, and 9 contrast token pairs passed automated checks.
 
 ---
@@ -100,11 +100,11 @@ Launch with an isolated directory (`$env:CAMPUSVOICE_DATA_DIR = ...; .\start.bat
 16. **What is SQLAlchemy's role?** Maps Python ORM classes to SQLite tables, binds SQL parameters safely, and manages sessions and transactions.
 17. **Why SQLite?** Zero-server single-file persistence makes local academic setup reproducible; `BEGIN IMMEDIATE` serializes concurrent writers cleanly.
 18. **What is the complaint primary key?** An auto-incrementing integer `id`; a separate unique `reference_code` (`SWSC-YYMM-XXXXXXXXXXXX`) identifies the case to users.
-19. **How is the reporter linked?** `complaints.reporter_id` references `users.id` (required on new API filings; nullable only for legacy CivicTrack records).
+19. **How is the reporter linked?** `complaints.reporter_id` references `users.id` (required on new API filings; nullable only for migrated legacy guest records).
 20. **How do department names change safely?** `users`, `categories`, and `complaints` link via integer `department_id` foreign keys; renaming updates only the `departments.name` column.
 21. **How is vote uniqueness enforced?** Composite primary key `(complaint_id, voter_id)` plus `CHECK (value IN (-1, 1))` inside SQLite.
 22. **Why enable SQLite foreign keys on connect?** `PRAGMA foreign_keys` defaults to `OFF` per connection in SQLite, so the SQLAlchemy `connect` hook enables it on every connection.
-23. **What happens to earlier CivicTrack votes?** Historic IP-fingerprint rows in `upvotes` and legacy counters stay preserved in storage, while active voting and Wilson ranking read exclusively from `votes`.
+23. **What happens to earlier legacy IP votes?** Historic IP-fingerprint rows in `upvotes` and legacy counters stay preserved in storage, while active voting and Wilson ranking read exclusively from `votes`.
 24. **How does the schema upgrade?** Additive migrations (`PRAGMA user_version` `0 → 1 → 2`) backfill department FKs from legacy labels and add v2 profile, discussion, and access columns without losing rows.
 25. **Can normal startup reset business data?** No—startup only initializes/migrates schemas; `--demo` seeding is explicit and skips any database with existing users or complaints.
 26. **How are passwords stored?** Salted Passlib bcrypt hashes at cost 12 (`$2b$12$...`) with 10–72 UTF-8 byte validation.
@@ -142,7 +142,7 @@ Launch with an isolated directory (`$env:CAMPUSVOICE_DATA_DIR = ...; .\start.bat
 56. **What is an SLA breach in this app?** An open complaint whose age exceeds `24h` (Critical), `72h` (High), `168h` (Medium), or `336h` (Low); flagged `is_overdue` and counted on dashboards for public cases.
 
 ### Evidence & Academic Attribution (Q57–Q62)
-57. **What did automated testing verify?** 12 `unittest` cases verified live HTTP workflows A–F, concurrency, cookie/JWT/CORS/SQLite constraints, discussion/moderation, study profile/suspension, and `v0 → v2` / `v1 → v2` migrations.
+57. **What did automated testing verify?** 13 `unittest` cases verified live HTTP workflows A–F, concurrency, cookie/JWT/CORS/SQLite constraints, discussion/moderation, study profile/suspension, `v0 → v2` / `v1 → v2` schema migrations, and safe legacy DB file migration/conflict protection.
 58. **Was the frontend checked in a browser?** Yes—Playwright Chromium checks (`browser-smoke.mjs`, `ui-redesign.mjs`, `governance-smoke.mjs`) exercised workflows A–F, 112 responsive/chart checks per browser (Chrome & Edge), 9 contrast pairs, and governance controls, alongside clean Oxlint and Vite builds.
 59. **What does the Git evidence establish?** Upstream `CivicTrack` (`b2c7d80`) provided the initial scaffold and heuristics; the CampusVoice working tree implements the SWSC domain, security, voting, Wilson UDF, governance, and verification adaptation.
 60. **What should be attributed as the adaptation?** SWSC taxonomy/branding, role-scoped queues & lifecycle, orthogonal anonymity & restriction, account voting & Wilson ranking, vote-isolated priority & `0.68` duplicate tuning, study profile/discussion/moderation, security hardening, UI redesign, and test suites—while disclosing upstream CivicTrack and AI assistance.
