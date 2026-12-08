@@ -403,4 +403,3 @@ All authoritative, code-verified guides and visual assets are consolidated clean
 | **11** | [Report Guide, Demo & Viva](docs/11_REPORT_GUIDE_DEMO_AND_VIVA.md) | Title placeholders, chapter ToC, 12-min demo script, 10 trade-offs & 62 viva Q&As |
 
 ---
-
