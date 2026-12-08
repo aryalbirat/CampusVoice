@@ -6,10 +6,10 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 
 from .scoring import wilson_score
 
-DATA_DIR = Path(os.environ.get("CAMPUSVOICE_DATA_DIR") or
-                os.environ.get("CIVICTRACK_DATA_DIR") or Path(__file__).parent).resolve()
+DATA_DIR = Path(os.environ.get("CAMPUSVOICE_DATA_DIR") or Path(__file__).parent).resolve()
 UPLOAD_DIR = DATA_DIR / "uploads"
-DB_PATH = DATA_DIR / "civictrack.db"
+DB_PATH = DATA_DIR / "campusvoice.db"
+LEGACY_DB_PATH = DATA_DIR / "civictrack.db"
 
 engine = create_engine(f"sqlite:///{DB_PATH}", connect_args={"check_same_thread": False}, hide_parameters=True)
 
