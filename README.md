@@ -405,11 +405,3 @@ All authoritative, code-verified guides and visual assets are consolidated clean
 | **11** | [Report Guide, Demo & Viva](docs/11_REPORT_GUIDE_DEMO_AND_VIVA.md) | Title placeholders, chapter ToC, 12-min demo script, 10 trade-offs & 62 viva Q&As |
 
 ---
-
-## Attribution & License
-
-CampusVoice – SWSC is adapted from the **CivicTrack** open-source project by Anmol ([`anmolugale13/CivicTrack`](https://github.com/anmolugale13/CivicTrack)), whose upstream README cites the **MIT License** (no standalone `LICENSE` notice file is present in the upstream snapshot). Original attribution, provenance details, and module-level contributions are recorded in:
-
-- [Third-Party Attribution Notice](NOTICE.md)
-- [Project Overview & Provenance](docs/01_PROJECT_OVERVIEW_AND_PROVENANCE.md)
-- [Upstream CivicTrack Repository](https://github.com/anmolugale13/CivicTrack#license)
